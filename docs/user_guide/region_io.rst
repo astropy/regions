@@ -25,6 +25,7 @@ filename suffix for a particular format.
 ============  ==============  ========================
    Format       Suffix           Description
 ============  ==============  ========================
+       asdf   .asdf           `ASDF Region Format <https://www.asdf-format.org/>`_
        crtf   .crtf           `CASA Region Text Format <https://casadocs.readthedocs.io/en/stable/notebooks/image_analysis.html#Region-File-Format>`_
         ds9   .reg, .ds9      `DS9 Region Format <http://ds9.si.edu/doc/ref/region.html>`_
        fits   .fits           `FITS Region Binary Table <https://fits.gsfc.nasa.gov/registry/region.html>`_
@@ -37,6 +38,7 @@ registered I/O formats as a :class:`~astropy.table.Table`::
     >>> print(Regions.get_formats())
     Format Parse Serialize Read Write Auto-identify
     ------ ----- --------- ---- ----- -------------
+      asdf    No       Yes  Yes   Yes           Yes
       crtf   Yes       Yes  Yes   Yes           Yes
        ds9   Yes       Yes  Yes   Yes           Yes
       fits   Yes       Yes  Yes   Yes           Yes
@@ -168,6 +170,7 @@ formats and methods for the :class:`~regions.Region` subclasses::
     >>> print(region.get_formats())
     Format Parse Serialize Read Write Auto-identify
     ------ ----- --------- ---- ----- -------------
+      asdf    No       Yes   No   Yes           Yes
       crtf    No       Yes   No   Yes           Yes
        ds9    No       Yes   No   Yes           Yes
       fits    No       Yes   No   Yes           Yes

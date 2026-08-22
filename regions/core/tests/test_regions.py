@@ -102,7 +102,7 @@ def test_regions_get_formats():
     regions = Regions([reg])
     tbl = regions.get_formats()
     assert isinstance(tbl, Table)
-    assert len(tbl) == 3
+    assert len(tbl) == 4
 
 
 def test_regions_repr():

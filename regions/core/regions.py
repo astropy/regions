@@ -149,6 +149,7 @@ class Regions:
             >>> reg1 = Regions.read('regions.reg', format='ds9')
             >>> reg2 = Regions.read('regions.crtf', format='crtf')
             >>> reg3 = Regions.read('regions.fits', format='fits')
+            >>> reg4 = Regions.read('regions.fits', format='asdf')
 
         A list of the available formats for `~regions.Regions` is
         available using::
@@ -228,6 +229,7 @@ class Regions:
             >>> reg.write('new_regions.reg', format='ds9')
             >>> reg.write('new_regions.crtf', format='crtf')
             >>> reg.write('new_regions.fits', format='fits')
+            >>> reg.write('new_regions.asdf', format='asdf')
 
         A list of the available formats for `~regions.Regions` is
         available using::
@@ -266,6 +268,7 @@ class Regions:
             >>> reg1_str = reg.serialize(format='ds9')
             >>> reg2_str = reg.serialize(format='crtf')
             >>> reg3_tbl = reg.serialize(format='fits')
+            >>> reg4_obj = reg.serialize(format='asdf')
 
         A list of the available formats for `~regions.Regions` is
         available using::

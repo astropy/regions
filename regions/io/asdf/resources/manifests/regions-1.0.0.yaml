@@ -46,4 +46,8 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/visual-1.0.0
     title: Visual metadata for regions
     description: Visual metadata for regions.
+  - tag_uri: tag:astropy.org:regions/sregions-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/sregions-1.0.0
+    title: A list of regions
+    description: A list of regions.
 ...

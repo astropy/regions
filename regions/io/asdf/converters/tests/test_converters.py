@@ -126,3 +126,35 @@ def test_valid_keys(keys, schema):
     schema = asdf_schema.load_schema(schema)
     keys = list(keys)
     assert sorted(keys) == sorted(schema['properties'])
+
+
+@pytest.mark.parametrize('example', [examples.regions,
+                                     examples.regions_empty])
+def test_regions(tmp_path, example):
+    """
+    Test a Regions object roundtrips.
+    """
+    region = example()
+    filename = tmp_path / 'region.asdf'
+    with asdf.AsdfFile() as af:
+        af['reg'] = region
+        af.write_to(filename)
+
+    with asdf.open(filename) as af:
+        result = af['reg']
+
+    assert isinstance(result, type(region))
+    assert region.regions == result.regions
+
+
+def test_invalid_member(tmp_path):
+    """
+    Test that only valid region tags are serialized.
+    """
+    reg = examples.regions_empty()
+    reg.regions.append(examples.pixcoord())
+    filename = tmp_path / 'region.asdf'
+    with asdf.AsdfFile() as af:
+        af['reg'] = reg
+        with pytest.raises(ValidationError):
+            af.write_to(filename)

@@ -1,0 +1,20 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/sregions-1.0.0'
+title: ASDF schema for Regions
+description: |
+  ASDF schema for serializing Regions objects.
+
+type: array
+items:
+  anyOf:
+    - tag: 'tag:astropy.org:regions/circle_sky_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/circle_pixel_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/circle_spherical_sky_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/ellipse_pixel_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/ellipse_sky_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/rectangle_pixel_region-1.0.0'
+    - tag: 'tag:astropy.org:regions/rectangle_sky_region-1.0.0'
+additionalProperties: false
+...
