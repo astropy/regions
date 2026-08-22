@@ -32,9 +32,9 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``include``:
 
-  - CRTF, DS9 (Region inclusion)
-  - Possible Values: True, False
-  - Ex: meta['include'] = True
+  - CRTF, DS9 (Region inclusion. Indicates
+    whether the region is included (1) or excluded (0) from a plot.)
+  - Ex: meta['include'] = 1
 
 * ``frame``:
 

@@ -2,10 +2,13 @@
 import asdf
 import numpy as np
 import pytest
+from asdf import schema as asdf_schema
 from asdf.exceptions import ValidationError
+from astropy.utils.data import get_pkg_data_filename
 from numpy.testing import assert_array_equal
 
 from regions.core import PixCoord
+from regions.core.metadata import RegionMeta, RegionVisual
 from regions.io.asdf.converters import PixCoordConverter
 from regions.io.asdf.tests.helpers import ignore_datatype_warning
 
@@ -25,26 +28,35 @@ pytestmark = pytest.mark.thread_unsafe(
                                      examples.pixcoord_array,
                                      examples.pixcoord_array_float32,
                                      examples.pixcoord_array_2d,
-                                     examples.pixcoord_array_empty],
+                                     examples.pixcoord_array_empty,
+                                     examples.circle_pixel_region,
+                                     examples.circle_sky_region,
+                                     examples.circle_spherical_sky_region,
+                                     examples.meta,
+                                     examples.visual_meta,
+                                     examples.rectangle_pixel_region,
+                                     examples.rectangle_sky_region,
+                                     examples.ellipse_pixel_region,
+                                     examples.ellipse_sky_region],
                          ids=lambda example: example.__name__)
 def test_pixcoord_converter(tmp_path, example):
     """
     Test that the ``PixCoord`` converter can round-trip a ``PixCoord``
     object with its values, types, data types, and shapes unchanged.
     """
-    pixcoord = example()
-    filename = tmp_path / 'pixcoord.asdf'
+    region, parameters = example()
+    filename = tmp_path / 'region.asdf'
     with asdf.AsdfFile() as af:
-        af['pixcoord'] = pixcoord
+        af['reg'] = region
         af.write_to(filename)
 
     with asdf.open(filename) as af:
-        result = af['pixcoord']
+        result = af['reg']
 
-    assert isinstance(result, PixCoord)
-    for name in ('x', 'y'):
+    assert isinstance(result, type(region))
+    for name in parameters:
         value = getattr(result, name)
-        expected = getattr(pixcoord, name)
+        expected = getattr(region, name)
         assert type(value) is type(expected)
         assert_array_equal(value, expected, strict=True)
 
@@ -82,3 +94,37 @@ def test_pixcoord_invalid_read(x, y):
     converter = PixCoordConverter()
     with pytest.raises(TypeError, match='must be real numbers'):
         converter.from_yaml_tree({'x': x, 'y': y}, None, None)
+
+
+@pytest.mark.parametrize('color', ['red', '#48f', '00ff7f', [0.5, 0.5, 0.5]])
+def test_visual_meta_converter(tmp_path, color):
+    """
+    Test that the RegionMeta converter can round-trip a RegionMeta object.
+    """
+    meta, _ = examples.visual_meta()
+    meta['color'] = color
+    filename = tmp_path / 'meta.asdf'
+    with asdf.AsdfFile() as af:
+        af['meta'] = meta
+        af.write_to(filename)
+
+    with asdf.open(filename) as af:
+        meta2 = af['meta']
+
+    assert isinstance(meta2, type(meta))
+    assert meta2 == meta
+
+
+@pytest.mark.parametrize('keys, schema',
+                         [(RegionMeta.valid_keys, 'meta-1.0.0.yaml'),
+                          (RegionVisual.valid_keys, 'visual-1.0.0.yaml')])
+def test_valid_keys(keys, schema):
+    """
+    Test that the metadata converters allow all and only valid keys.
+    """
+    schema = get_pkg_data_filename(
+        'schemas/' + schema, package='regions.io.asdf.resources')
+    schema = asdf_schema.load_schema(schema)
+    keys = list(keys)
+    skeys = list(schema['properties'].keys())
+    assert keys.sort() == skeys.sort()

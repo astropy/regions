@@ -1,0 +1,261 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/visual-1.0.0'
+title: Metadata for plotting regions
+description: |
+  ASDF schema for serializing region visualization metadata.
+
+examples:
+  - - Metadata for a region with a label, color, and font size.
+    - |
+      !<tag:astropy.org:regions/visual-1.0.0>
+        labelcolor: 'blue'
+        labelpos: 'top'
+        labeloff: [5.0, 5.0]
+        color: 'red'
+        fontsize: 12.0
+
+type: object
+properties:
+  color:
+    anyOf:
+      - type: string
+      - type: array
+        items:
+          type: number
+        minItems: 3
+        maxItems: 3
+    title: Region, symbol and text color (CRTF, DS9)
+    description: |
+      Any color recognized by matplotlib.
+      The color may be specified as a named color, hex value, or RGB tuple.
+      Ex: visual['color'] = 'red'
+  dash:
+    type: integer
+    title: Use dashed line for plotting the region.
+    description: |
+      Render region using dashed lines using current dashlist value.
+  dashes:
+    type: array
+    items:
+      type: integer
+    title: Dash pattern for plotting the region.
+    description: |
+      This is the matplotlib on/off dash sequence in points. The first number
+      is the length of the dash, the second number is the length of the space.
+      This does not render the region in dashed lines.
+      Ex: visual['dashes'] = [5, 2]
+  dashlist:
+    type: array
+    items:
+      type: integer
+    minItems: 2
+    maxItems: 2
+    title: Dash pattern for plotting the region.
+    description: |
+      Sets dashed line parameters. The first number is the
+      length of the dash, the second number is the length of the space.
+      This does not render the region in dashed lines.
+      Ex: visual['dashlist'] = [5, 2]
+  default_style:
+    type: string
+    title: Use default style for plotting the region.
+    description: |
+      The style of the default matplotlib keyword arguments used
+      when plotting the region. The DS9 reader sets it to 'ds9', which uses
+      the DS9 default colors and markers. If it is not set or is set to 'mpl',
+      the matplotlib defaults are used, except that regions are not filled.
+      Ex: visual['default_style'] = 'ds9'
+  edgecolor:
+    anyOf:
+      - type: string
+      - type: array
+        items:
+          type: number
+        minItems: 3
+        maxItems: 3
+    title: Edge color for plotting the region.
+    description: |
+      The DS9 reader sets it from color, and the DS9 writer writes it as color.
+      Any color recognized by matplotlib.
+      The color may be specified as a named color, hex value, or RGB tuple.
+      Ex: visual['edgecolor'] = 'blue'
+  facecolor:
+    anyOf:
+      - type: string
+      - type: array
+        items:
+          type: number
+        minItems: 3
+        maxItems: 3
+    title: Fill color of the region.
+    description: |
+      It is used only if fill is True. The DS9 reader sets it from color,
+      and the DS9 writer writes it as color.
+      Any color recognized by matplotlib.
+      The color may be specified as a named color, hex value, or RGB tuple.
+      Ex: visual['facecolor'] = 'blue'
+  fill:
+    type: integer
+    title: Fill the region for plotting.
+    description: |
+      A flag whether the region is filled (1 - True, 0 - False).
+      Ex: visual['fill'] = 1
+  font:
+    type: string
+    title: Sets the typography of text labels. (DS9, CRTF)
+    description: |
+      Controls the typography of text labels. The DS9 reader splits it into
+      fontname, fontsize, fontstyle, and fontweight. CRTF uses font for the
+      font name.
+      Ex: visual['font'] = 'Times New Roman'
+  fontname:
+    type: string
+    title: Font name for plotting the region.
+    description: |
+      The name of the font.
+      Ex: visual['fontname'] = 'Times New Roman'
+  fontsize:
+    type: number
+    title: Font size for plotting the region.
+    description: |
+      The font size is specified in points.
+      Ex: visual['fontsize'] = 12.0
+  fontstyle:
+    type: string
+    title: Font style for plotting the region.
+    description: |
+      The font style, e.g., 'normal', 'italic', or 'oblique'.
+      Ex: visual['fontstyle'] = 'italic'
+  fontweight:
+    anyOf:
+      - type: string
+      - type: integer
+    title: Font weight for plotting the region.
+    description: |
+      The font weight may be specified as a named weight or a numeric value.
+      Ex: visual['fontweight'] = 'light'
+  labelcolor:
+    anyOf:
+      - type: string
+      - type: array
+        items:
+          type: number
+        minItems: 3
+        maxItems: 3
+    title: Label color for plotting the region.
+    description: |
+      Any color recognized by matplotlib.
+      The color may be specified as a named color, hex value, or RGB tuple.
+      Ex: visual['labelcolor'] = 'blue'
+  labeloff:
+    type: array
+    items:
+      type: number
+    minItems: 2
+    maxItems: 2
+    title: Label offset for plotting the region.
+    description: |
+      The label offset is specified in points.
+      Ex: visual['labeloff'] = [5.0, 5.0]
+  labelpos:
+    anyOf:
+      - type: string
+      - type: array
+        items:
+          type: number
+        minItems: 2
+        maxItems: 2
+    title: Label position for plotting the region.
+    description: |
+      The label position may be specified as a named position
+      or a coordinate.
+      Ex: visual['labelpos'] = 'top'
+  line:
+    type: array
+    items:
+      type: integer
+    title: Line Region.
+    description: |
+      The line region may be rendered with arrows, one at each end.
+      To indicate arrows, use the line property. A '1' indicates an arrow,
+      '0' indicates no arrow.
+  linestyle:
+    type: string
+    title: Line style for plotting the region.
+    description: |
+      The line style may be specified as a named style or a dash sequence.
+      Ex: visual['linestyle'] = 'dashed'
+  linewidth:
+    type: number
+    title: Line width for plotting the region.
+    description: |
+      The line width is specified in points.
+      The width key is an alias that is stored as linewidth
+      Ex: visual['linewidth'] = 2.0
+  marker:
+    type: string
+    title: Marker style.
+    description: |
+      The marker may be specified as a named marker or a character.
+      Ex: visual['marker'] = 'point marker'
+  markeredgewidth:
+    type: number
+    title: Marker edge width for plotting the region.
+    description: |
+      The marker edge width is specified in points.
+      Ex: visual['markeredgewidth'] = 2.0
+  markersize:
+    type: number
+    title: Marker size for plotting the region.
+    description: |
+      The marker size is specified in points.
+      Ex: visual['markersize'] = 5.0
+  rotation:
+    type: number
+    title: Rotation angle of the text.
+    description: |
+      Rotation angle of the text in degrees, for text regions.
+      DS9 textangle is read into and written from this key.
+      Ex: visual['rotation'] = 45.0
+  symbol:
+    type: string
+    title: Symbol for which a point region is described. (DS9, CRTF)
+    description: |
+      Possible values: a DS9 point symbol name ('circle', 'box', 'diamond',
+      'cross', 'x', 'arrow', or 'boxcircle'), which a size can follow, or a
+      `Matplotlib`_ marker
+      Ex: visual['symbol'] = 'diamond'
+  symsize:
+    type: number
+    title: Symbol size for plotting the region.
+    description: |
+      The symbol size is specified in points.
+      Ex: visual['symsize'] = 5.0
+  symthick:
+    type: number
+    title: Symbol thickness for plotting the region.
+    description: |
+      The symbol thickness is specified in points.
+      Ex: visual['symthick'] = 2.0
+  textangle:
+    type: number
+    title: Angle of the text in degrees. (DS9)
+    description: |
+      The DS9 reader converts it to rotation for text regions.
+      Ex: visual['textangle'] = 45.0
+  textrotate:
+    type: integer
+    title: Whether the text rotates with the region.
+    description: |
+      The Text Rotate property specifies if the text label
+      rotates with the region.
+      Ex: visual['textrotate'] = 1
+  usetex:
+    type: boolean
+    title: Whether the label uses TeX. (CRTF)
+    description: |
+      Render text using TeX.
+additionalProperties: false
+...

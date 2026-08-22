@@ -1,0 +1,46 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/circle_sky_region-1.0.0'
+title: Circle Region in different coordinates
+description: |
+  ASDF schema for serializing a circle region in sky
+  coordinates. It applies to CircleSkyRegion.
+
+examples:
+  - - A 'CircleSkyRegion' object with center at ra=1.0 deg, dec=2.0 deg
+      and radius of 3.0 arcsec.
+    - |
+      !<tag:astropy.org:regions/circle_sky_region-1.0.0>
+        center: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0> {datatype: float64,
+            unit: !unit/unit-1.0.0 deg, value: 3.0}
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            datatype: float64
+            unit: !unit/unit-1.0.0 deg
+            value: 2.0
+            wrap_angle: !<tag:astropy.org:astropy/coordinates/angle-1.2.0> {datatype: float64,
+              unit: !unit/unit-1.0.0 deg, value: 360.0}
+          representation_type: spherical
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        radius: !unit/quantity-1.3.0 {datatype: float64,
+          unit: !unit/unit-1.0.0 arcsec, value: 3.0}
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  center:
+    title: Center of the circle region.
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  radius:
+    title: Radius of the circle region.
+    tag: 'tag:stsci.edu:asdf/unit/quantity-1.*'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [center, radius]
+additionalProperties: false
+...
