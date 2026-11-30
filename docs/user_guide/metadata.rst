@@ -161,6 +161,23 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
   - DS9 (The Composite property specifies if the region is composite.)
   - Ex: meta['composite'] = 1
 
+* ``text``:
+
+  - DS9 (The Text property attaches a text label to the region.)
+  - Ex: meta['text'] = "Source A"
+
+* ``textangle``:
+
+  - DS9 (The Text Angle property sets the rotation angle of the text in
+    degrees relative to the current coordinate system axes.)
+  - Ex: meta['textangle'] = 45
+
+* ``textrotate``:
+
+  - DS9 (The Text Rotate property specifies if the text label rotates
+    with the region.)
+  - Ex: meta['textrotate'] = 1
+
 
 Visual Metadata
 ---------------
