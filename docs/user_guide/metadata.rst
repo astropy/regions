@@ -205,15 +205,24 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``dashlist``: Sets dashed line parameters. This does not render the
   region in dashed lines.
 
+* ``dashes``: Sets dashed line parameters. The first number is the length of
+  the dash, the second number is the length of the space.
+
 * ``symsize``: Size of the symbol.
 
 * ``symthick``: Thickness of the symbol.
+
+* ``fontname``: Name of the font.
 
 * ``fontsize``: Size of the font.
 
 * ``fontstyle``: Style of the font.
 
+* ``fontweight``: Weight of the font.
+
 * ``usetex``: Boolean value whether the label uses TeX.
+
+* ``labelcolor``: Color of the label.
 
 * ``labelpos``: Position of the label.
 
@@ -222,6 +231,12 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``linewidth``: Width of the line.
 
 * ``linestyle``: Style of the line.
+
+* ``marker``: Marker style.
+
+* ``markersize``: Size of the marker.
+
+* ``markeredgewidth``: Width of the marker edge.
 
 * ``fill``: Boolean value whether the region is filled.
 
@@ -232,4 +247,32 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``symbol``/``point``: CRTF, DS9 (Symbol for which a point region is
   described)
 
-  - Ex: meta['symbol'] = 'point marker'
+  - Ex: visual['symbol'] = 'point marker'
+
+* ``symsize``: CRTF, DS9 (Size of the symbol)
+
+  - Ex: visual['symsize'] = 5
+
+* ``symthick``: CRTF, DS9 (Thickness of the symbol)
+
+  - Ex: visual['symthick'] = 2
+
+* ``textangle``: CRTF, DS9 (Angle of the text)
+
+  - Ex: visual['textangle'] = 45
+
+* ``textrotate``: CRTF, DS9 (Whether the text rotates with the region)
+
+  - Ex: visual['textrotate'] = 1
+
+* ``rotation``: CRTF, DS9 (Rotation of the region)
+
+  - Ex: visual['rotation'] = 45
+
+* ``facecolor``: CRTF, DS9 (Face color of the region)
+
+  - Ex: visual['facecolor'] = 'red'
+
+* ``edgecolor``: CRTF, DS9 (Edge color of the region)
+
+  - Ex: visual['edgecolor'] = 'blue'
