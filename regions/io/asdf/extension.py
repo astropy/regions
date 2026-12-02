@@ -7,7 +7,7 @@ import importlib.resources as importlib_resources
 from asdf.extension import ManifestExtension
 from asdf.resource import DirectoryResourceMapping
 
-from regions.io.asdf.converters.pixel_coords import PixCoordConverter
+from regions.io.asdf.converters import pixel_coords
 
 __all__ = [
     'REGIONS_CONVERTERS',
@@ -18,7 +18,7 @@ __all__ = [
 
 
 REGIONS_CONVERTERS = [
-    PixCoordConverter(),
+    pixel_coords.PixCoordConverter(),
 ]
 
 # The order here is important. asdf will prefer to use extensions

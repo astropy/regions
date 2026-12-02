@@ -167,8 +167,6 @@ omit = [
     '*/regions/**/tests/*',
     '*/regions/**/*.pyx',
     '*/regions/version*',
-    'regions/io/asdf/converters/tests/*',
-    'regions/io/asdf/tesst/*',
 ]
 
 [tool.coverage.report]
