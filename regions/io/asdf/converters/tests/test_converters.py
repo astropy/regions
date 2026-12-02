@@ -1,11 +1,13 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 
 import asdf
-import numpy as np
 import pytest
-from numpy.testing import assert_array_equal
 
+from .. import _ASDF_INSTALLED
 from . import examples
+
+if not _ASDF_INSTALLED:
+    pytest.skip('ASDF is not installed', allow_module_level=True)
 
 
 @pytest.mark.parametrize('example', [examples.pixcoord,
@@ -15,7 +17,7 @@ def test_region_converters(tmp_path, example):
     """
     Test that the Region converters can round-trip a Region object.
     """
-    region, pars = example()
+    region = example()
     filename = tmp_path / 'region.asdf'
     with asdf.AsdfFile() as af:
         af['region'] = region
@@ -25,9 +27,4 @@ def test_region_converters(tmp_path, example):
         region2 = af['region']
 
     assert isinstance(region2, type(region))
-
-    for name in pars:
-        value, value2 = getattr(region, name), getattr(region2, name)
-        assert np.shape(value2) == np.shape(value)
-        assert np.asarray(value2).dtype == np.asarray(value).dtype
-        assert_array_equal(value2, value)
+    assert region2 == region
