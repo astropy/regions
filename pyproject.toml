@@ -142,12 +142,14 @@ addopts = [
 ]
 asdf_schema_root = 'regions/io/asdf/resources/schemas'
 asdf_schema_tests_enabled = true
+asdf_schema_ignore_unrecognized_tag = false
 
 log_level = 'INFO'
 xfail_strict = true
 remote_data_strict = true
 filterwarnings = [
     'error',  # turn warnings into exceptions
+    'error::asdf.exceptions.AsdfWarning',
 ]
 markers = [
     # Registered here so that the markers work without pytest-run-parallel
