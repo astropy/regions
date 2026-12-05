@@ -266,7 +266,8 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['textrotate'] = 1
 
-* ``rotation``: CRTF, DS9 (Rotation of the region)
+* ``rotation``: Rotation angle of the text in degrees, for text regions.
+  DS9 ``textangle`` is read into and written from this key.
 
   - Ex: visual['rotation'] = 45
 
