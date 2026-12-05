@@ -165,12 +165,6 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
     for the string of a text region.)
   - Ex: meta['text'] = "Source A"
 
-* ``textangle``:
-
-  - DS9 (The Text Angle property sets the rotation angle of the text in
-    degrees relative to the current coordinate system axes.)
-  - Ex: meta['textangle'] = 45
-
 * ``textrotate``:
 
   - DS9 (The Text Rotate property specifies if the text label rotates
