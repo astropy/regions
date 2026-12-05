@@ -171,6 +171,12 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
     with the region.)
   - Ex: meta['textrotate'] = 1
 
+* ``type``:
+
+  - CRTF (Whether the shape is a region (``'reg'``, the default) or an
+    annotation (``'ann'``). Annotations are for display only.)
+  - Ex: meta['type'] = 'ann'
+
 
 Visual Metadata
 ---------------
