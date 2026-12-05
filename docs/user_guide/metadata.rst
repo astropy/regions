@@ -256,11 +256,13 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['symthick'] = 2
 
-* ``textangle``: CRTF, DS9 (Angle of the text)
+* ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
+  converts it to ``rotation`` for text regions.)
 
   - Ex: visual['textangle'] = 45
 
-* ``textrotate``: CRTF, DS9 (Whether the text rotates with the region)
+* ``textrotate``: DS9 (Whether the text rotates with the region. The
+  DS9 reader applies ``textangle`` only if this is not 0.)
 
   - Ex: visual['textrotate'] = 1
 
