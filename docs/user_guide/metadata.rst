@@ -201,7 +201,7 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``dash``: Render region using dashed lines using current dashlist
   value.
 
-* ``font``: CRTF, DS9 (Controls the typography of text labels. 
+* ``font``: CRTF, DS9 (Controls the typography of text labels.
   The DS9 reader splits it into ``fontname``, ``fontsize``, ``fontstyle``,
   and ``fontweight``.
   CRTF uses ``font`` for the font name.)
