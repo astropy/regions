@@ -28,7 +28,7 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
   - DS9 (All regions may have zero or more tags associated with it,
     which may be used for grouping and searching.)
 
-  - Ex: meta['tags'] = ['{Group 1}', '{Group 2}']}
+  - Ex: meta['tag'] = ['{Group 1}', '{Group 2}']}
 
 * ``include``:
 
@@ -144,7 +144,7 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 * ``background``:
 
   - DS9 (The Background property flags the region as a background region
-    for analysis (the opposite of source.))
+    for analysis (the opposite of source).)
   - Ex: meta['background'] = 1
 
 * ``component``:
@@ -155,7 +155,9 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``composite``:
 
-  - DS9 (The Composite property specifies if the region is composite.)
+  - DS9 (the Composite property groups multiple individual regions together
+    so they behave and can be manipulated as a single combined region.)
+    This property is not currently used by the Regions package.
   - Ex: meta['composite'] = 1
 
 * ``text``:
@@ -199,17 +201,25 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``dash``: Render region using dashed lines using current dashlist
   value.
 
-* ``font``: Name of the font.
+* ``font``: CRTF, DS9 (Controls the typography of text labels. 
+  The DS9 reader splits it into ``fontname``, ``fontsize``, ``fontstyle``,
+  and ``fontweight``.
+  CRTF uses ``font`` for the font name.)
 
 * ``dashlist``: Sets dashed line parameters. This does not render the
   region in dashed lines.
 
-* ``dashes``: Sets dashed line parameters. The first number is the length of
-  the dash, the second number is the length of the space.
+* ``dashes``: This is the matplotlib on/off dash sequence in points.
+  The first number is the length of the dash, the second number is
+  the length of the space.
 
 * ``symsize``: Size of the symbol.
 
+  - Ex: visual['symsize'] = 5
+
 * ``symthick``: Thickness of the symbol.
+
+  - Ex: visual['symthick'] = 2
 
 * ``fontname``: Name of the font.
 
@@ -247,14 +257,6 @@ The valid keys in the `~regions.RegionVisual` class are:
   described)
 
   - Ex: visual['symbol'] = 'point marker'
-
-* ``symsize``: CRTF, DS9 (Size of the symbol)
-
-  - Ex: visual['symsize'] = 5
-
-* ``symthick``: CRTF, DS9 (Thickness of the symbol)
-
-  - Ex: visual['symthick'] = 2
 
 * ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
   converts it to ``rotation`` for text regions.)
