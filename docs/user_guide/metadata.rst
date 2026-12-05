@@ -149,7 +149,8 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``component``:
 
-  - DS9 (The Component property specifies if the region is a component.)
+  - FITS (The component number from the COMPONENT column of a FITS
+    region file. Shapes with the same component number form one region.)
   - Ex: meta['component'] = 1
 
 * ``composite``:
