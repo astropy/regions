@@ -276,6 +276,7 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['facecolor'] = 'red'
 
-* ``edgecolor``: CRTF, DS9 (Edge color of the region)
+* ``edgecolor``: Edge color of the region. The DS9 reader sets it from
+  ``color``, and the DS9 writer writes it as ``color``.
 
   - Ex: visual['edgecolor'] = 'blue'
