@@ -271,7 +271,8 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['rotation'] = 45
 
-* ``facecolor``: CRTF, DS9 (Face color of the region)
+* ``facecolor``: Fill color of the region. The DS9 reader sets it from
+  ``color``, and the DS9 writer writes it as ``color``.
 
   - Ex: visual['facecolor'] = 'red'
 
