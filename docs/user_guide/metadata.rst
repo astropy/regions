@@ -160,7 +160,9 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``text``:
 
-  - DS9 (The Text property attaches a text label to the region.)
+  - CRTF, DS9 (A text label attached to the region. For DS9, the label
+    is stored here rather than in ``label``. CRTF also uses ``text``
+    for the string of a text region.)
   - Ex: meta['text'] = "Source A"
 
 * ``textangle``:
