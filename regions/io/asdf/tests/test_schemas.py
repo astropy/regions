@@ -45,6 +45,7 @@ def test_example_tags_in_manifest():
     schema_files = collect_schema_files()
     tags = []
     schemas = []
+    untagged = []
     for sch in schema_files:
         schema_tree = asdf_schema.load_schema(sch)
         schema_id = schema_tree.get('id', None)
@@ -52,13 +53,16 @@ def test_example_tags_in_manifest():
             for example in schema_tree['examples']:
                 text = ''.join(example)
                 match = EXAMPLE_TAG_PATTERN.search(text)
-                tag = match.group() if match else None
-                tag = tag.rstrip('>')
-                tag = tag.lstrip('!<')
-                if tag is not None and tag not in tags_manifest:
+                if match is None:
+                    untagged.append(sch)
+                    continue
+                tag = match.group(1)
+                if tag not in tags_manifest:
                     tags.append(tag)
                 if tag.split('/')[-1] != schema_id.split('/')[-1]:
                     schemas.append(sch)
+    if untagged:
+        raise AssertionError(f'Found untagged examples in: {untagged}')
     if tags:
         raise AssertionError(f'Found example tags not in manifest: {tags}')
     if schemas:
