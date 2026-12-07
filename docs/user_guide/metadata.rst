@@ -231,6 +231,14 @@ The valid keys in the `~regions.RegionVisual` class are:
 
 * ``usetex``: Boolean value whether the label uses TeX.
 
+* ``default_style``: The style of the default matplotlib keyword
+  arguments used when plotting the region. The DS9 reader sets it to
+  'ds9', which uses the DS9 default colors and markers. If it is not
+  set or is set to 'mpl', the matplotlib defaults are used, except that
+  regions are not filled.
+
+  - Ex: visual['default_style'] = 'ds9'
+
 * ``labelcolor``: Color of the label.
 
 * ``labelpos``: Position of the label.
