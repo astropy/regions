@@ -35,8 +35,9 @@ def test_schemas_load():
     Test that all schemas can be loaded.
     """
     schema_files = collect_schema_files()
-    for sch in schema_files:
-        asdf_schema.load_schema(sch)
+    for fsch in schema_files:
+        sch = asdf_schema.load_schema(fsch)
+        asdf_schema.check_schema(sch)
 
 
 def test_example_tags_in_manifest():
