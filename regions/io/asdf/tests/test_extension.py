@@ -4,22 +4,18 @@ Tests for the regions ASDF extension.
 """
 
 import importlib
-import re
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 import yaml
-
-
 from asdf import get_config
 from asdf.extension import Converter, ExtensionProxy
 
 import regions.io.asdf.extension as extension_mod
 from regions.io.asdf import converters
 from regions.io.asdf.extension import (REGIONS_CONVERTERS,
-                                    REGIONS_MANIFEST_URIS, get_extensions,
-                                    get_resource_mappings)
+                                       REGIONS_MANIFEST_URIS, get_extensions,
+                                       get_resource_mappings)
 
 
 def _manifest_tags():
