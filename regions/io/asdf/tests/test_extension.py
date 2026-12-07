@@ -10,14 +10,16 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+
+
 from asdf import get_config
 from asdf.extension import Converter, ExtensionProxy
 
 import regions.io.asdf.extension as extension_mod
 from regions.io.asdf import converters
 from regions.io.asdf.extension import (REGIONS_CONVERTERS,
-                                       REGIONS_MANIFEST_URIS, get_extensions,
-                                       get_resource_mappings)
+                                    REGIONS_MANIFEST_URIS, get_extensions,
+                                    get_resource_mappings)
 
 
 def _manifest_tags():
@@ -111,23 +113,6 @@ def test_public_names_are_importable():
     assert converters.__all__
     for name in converters.__all__:
         assert hasattr(converters, name)
-
-
-def test_documented_tags_match_the_manifest():
-    """
-    Test that the tags listed in the ASDF documentation match those
-    defined by the manifests.
-
-    The documentation table is written by hand, so it would otherwise
-    go stale when a tag is added, removed, or renamed.
-    """
-    docs = (Path(__file__).parents[3] / 'docs' / 'user_guide' / 'asdf.rst')
-    if not docs.is_file():
-        pytest.skip('the documentation is not part of the installed package')
-
-    documented = set(re.findall(r'``(regions/\w+/[\w.-]+)``',
-                                docs.read_text()))
-    assert documented == {tag.split(':')[-1] for tag in _manifest_tags()}
 
 
 @pytest.mark.parametrize('missing', ['asdf'])

@@ -1,13 +1,7 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
-
 import asdf
 import pytest
-
-from .. import _ASDF_INSTALLED
 from . import examples
-
-if not _ASDF_INSTALLED:
-    pytest.skip('ASDF is not installed', allow_module_level=True)
 
 
 @pytest.mark.parametrize('example', [examples.pixcoord,

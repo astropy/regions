@@ -58,8 +58,8 @@ def get_resource_mappings():
 
     Returns
     -------
-    directory_resource_mapping : list of asdf.resource.DirectoryResourceMapping
-        A list of collections.abc.Mapping of ASDF resource mappings.
+    mappings : list of ``asdf.resource.DirectoryResourceMapping``
+        The resource mappings for the regions schemas and manifests.
     """
     from regions.io.asdf import resources
 
