@@ -28,7 +28,7 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
   - DS9 (All regions may have zero or more tags associated with it,
     which may be used for grouping and searching.)
 
-  - Ex: meta['tag'] = ['{Group 1}', '{Group 2}']}
+  - Ex: meta['tag'] = ['Group 1', 'Group 2']
 
 * ``include``:
 
@@ -155,9 +155,9 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``composite``:
 
-  - DS9 (the Composite property groups multiple individual regions together
-    so they behave and can be manipulated as a single combined region.)
-    This property is not currently used by the Regions package.
+  - DS9 (The Composite property groups multiple individual regions
+    together so they behave and can be manipulated as a single combined
+    region. This property is not currently used by regions.)
   - Ex: meta['composite'] = 1
 
 * ``text``:
