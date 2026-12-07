@@ -8,9 +8,10 @@ from . import examples
 @pytest.mark.parametrize('example', [examples.pixcoord,
                                      examples.pixcoord_array],
                          ids=lambda example: example.__name__)
-def test_region_converters(tmp_path, example):
+def test_pixcoord_converter(tmp_path, example):
     """
-    Test that the Region converters can round-trip a Region object.
+    Test that the ``PixCoord`` converter can round-trip a ``PixCoord``
+    object.
     """
     region = example()
     filename = tmp_path / 'region.asdf'
