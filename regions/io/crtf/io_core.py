@@ -106,14 +106,15 @@ class _ShapeList(list):
         ----------
         coordsys : str
             An Astropy coordinate system that overrides the coordinate
-            system frame for all regions.
+            system frame for all sky regions. Pixel regions are always
+            written in image coordinates with ``pix`` units.
 
         fmt : str
             A python string format defining the output precision.
             Default is '.6f', which is accurate to 0.0036 arcseconds.
 
         radunit : str
-            The unit of the radius.
+            The unit of the radius for sky regions.
 
         Returns
         -------
@@ -121,21 +122,21 @@ class _ShapeList(list):
             A CRFT region string.
         """
         crtf_strings = {
-            'circle': '{0}circle[[{1:FMT}deg, {2:FMT}deg], {3:FMT}RAD]',
-            'circleannulus': ('{0}annulus[[{1:FMT}deg, {2:FMT}deg], '
+            'circle': '{0}circle[[{1:FMT}POS, {2:FMT}POS], {3:FMT}RAD]',
+            'circleannulus': ('{0}annulus[[{1:FMT}POS, {2:FMT}POS], '
                               '[{3:FMT}RAD, {4:FMT}RAD]]'),
             # Make sure that width goes to minor axis and height to
             # major axis
-            'ellipse': ('{0}ellipse[[{1:FMT}deg, {2:FMT}deg], [{4:FMT}RAD, '
+            'ellipse': ('{0}ellipse[[{1:FMT}POS, {2:FMT}POS], [{4:FMT}RAD, '
                         '{3:FMT}RAD], {5:FMT}deg]'),
-            'rectangle': ('{0}rotbox[[{1:FMT}deg, {2:FMT}deg], [{3:FMT}RAD, '
+            'rectangle': ('{0}rotbox[[{1:FMT}POS, {2:FMT}POS], [{3:FMT}RAD, '
                           '{4:FMT}RAD], {5:FMT}deg]'),
             'polygon': '{0}poly[{1}]',
-            'point': '{0}point[[{1:FMT}deg, {2:FMT}deg]]',
-            'symbol': '{0}symbol[[{1:FMT}deg, {2:FMT}deg], {symbol}]',
-            'text': "{0}text[[{1:FMT}deg, {2:FMT}deg], '{text}']",
-            'line': ('{0}line[[{1:FMT}deg, {2:FMT}deg], [{3:FMT}deg, '
-                     '{4:FMT}deg]]')}
+            'point': '{0}point[[{1:FMT}POS, {2:FMT}POS]]',
+            'symbol': '{0}symbol[[{1:FMT}POS, {2:FMT}POS], {symbol}]',
+            'text': "{0}text[[{1:FMT}POS, {2:FMT}POS], '{text}']",
+            'line': ('{0}line[[{1:FMT}POS, {2:FMT}POS], [{3:FMT}POS, '
+                     '{4:FMT}POS]]')}
 
         output = '#CRTFv0\n'
 
@@ -149,9 +150,15 @@ class _ShapeList(list):
         else:
             radunitstr = radunit
 
+        # Pixel regions use the pix unit for positions and lengths
+        sky_strings = {}
+        pixel_strings = {}
         for key, val in crtf_strings.items():
-            crtf_strings[key] = val.replace('FMT', fmt).replace('RAD',
-                                                                radunitstr)
+            val = val.replace('FMT', fmt)
+            sky_strings[key] = (val.replace('POS', 'deg')
+                                .replace('RAD', radunitstr))
+            pixel_strings[key] = (val.replace('POS', 'pix')
+                                  .replace('RAD', 'pix'))
 
         # CASA does not support global coordinate specification, even
         # though the documentation for the specification explicitly
@@ -190,7 +197,7 @@ class _ShapeList(list):
             # comma-separated at the start.
             shape_coordsys = shape.coordsys
             if shape_coordsys.lower() != coordsys.lower():
-                coord = coordsys_mapping['CRTF'][coordsys.lower()]
+                coord = coordsys_mapping['CRTF'][shape_coordsys.lower()]
                 meta_pairs.insert(0, f'coord={coord}')
 
             if 'comment' in shape.meta:
@@ -209,8 +216,16 @@ class _ShapeList(list):
             # doubled comma in the output (issue #322)
             meta_str = ', '.join(meta_pairs)
 
+            is_pixel = shape_coordsys in ['image', 'physical']
+            if is_pixel:
+                crtf_strings = pixel_strings
+                posunit = 'pix'
+            else:
+                crtf_strings = sky_strings
+                posunit = 'deg'
+
             coord = []
-            if coordsys not in ['image', 'physical']:
+            if not is_pixel:
                 for val in shape.coord:
                     if (isinstance(val, Angle)
                             or (radunit == '' or radunit is None)):
@@ -229,7 +244,7 @@ class _ShapeList(list):
                 coord[-1] = float(shape.coord[-1].to_value(u.deg))
 
             if shape.region_type == 'polygon':
-                vals = [f'[{x:{fmt}}deg, {y:{fmt}}deg]'
+                vals = [f'[{x:{fmt}}{posunit}, {y:{fmt}}{posunit}]'
                         for x, y in zip(coord[::2], coord[1::2], strict=True)]
                 coord = ', '.join(vals)
                 line = crtf_strings['polygon'].format(include, coord)
@@ -502,8 +517,9 @@ def _to_shape_list(region_list, coordinate_system='fk5'):
         A list of `regions.Region` objects.
 
     coordinate_system : str, optional
-        The Astropy coordinate system frame in which all the coordinates
-        present in the ``region_list`` will be converted. Default is
+        The Astropy coordinate system frame in which all the sky
+        coordinates present in the ``region_list`` will be converted.
+        Pixel regions are always in image coordinates. Default is
         'fk5'.
 
     Returns
@@ -528,11 +544,12 @@ def _to_shape_list(region_list, coordinate_system='fk5'):
             for val in regions_attributes[reg_type]:
                 coord.append(getattr(region, val))
 
-        if coordinate_system:
+        if not isinstance(region, SkyRegion):
+            coordsys = 'image'
+        elif coordinate_system:
             coordsys = coordinate_system
         else:
-            coordsys = (coord[0].name
-                        if isinstance(region, SkyRegion) else 'image')
+            coordsys = coord[0].name
 
         new_coord = []
         for val in coord:

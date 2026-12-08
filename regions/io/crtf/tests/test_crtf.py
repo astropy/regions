@@ -13,9 +13,13 @@ from astropy.utils.data import get_pkg_data_filename
 from numpy.testing import assert_allclose
 
 from regions._utils.optional_deps import HAS_MATPLOTLIB
-from regions.core import RegionMeta, Regions
+from regions.core import PixCoord, RegionMeta, Regions, RegionVisual
 from regions.io.crtf.core import CRTFRegionParserError
 from regions.io.crtf.read import _CRTFParser
+from regions.shapes import (CircleAnnulusPixelRegion, CirclePixelRegion,
+                            EllipsePixelRegion, LinePixelRegion,
+                            PointPixelRegion, PolygonPixelRegion,
+                            RectanglePixelRegion)
 from regions.shapes.circle import CircleSkyRegion
 from regions.shapes.ellipse import EllipseSkyRegion
 
@@ -255,3 +259,83 @@ def test_read_sexagesimal_regression407():
 
     assert_quantity_allclose(
         regs[0].center.ra, 281.93342096 * u.deg, rtol=1e-9)
+
+
+PIXEL_REGIONS = [
+    (CirclePixelRegion(PixCoord(10, 10), 3),
+     'circle[[10.000000pix, 10.000000pix], 3.000000pix]'),
+    (EllipsePixelRegion(PixCoord(10, 10), 4, 6, angle=30 * u.deg),
+     'ellipse[[10.000000pix, 10.000000pix], [3.000000pix, 2.000000pix], '
+     '30.000000deg]'),
+    (RectanglePixelRegion(PixCoord(10, 10), 4, 6, angle=30 * u.deg),
+     'rotbox[[10.000000pix, 10.000000pix], [4.000000pix, 6.000000pix], '
+     '30.000000deg]'),
+    (CircleAnnulusPixelRegion(PixCoord(10, 10), 3, 5),
+     'annulus[[10.000000pix, 10.000000pix], [3.000000pix, 5.000000pix]]'),
+    (PolygonPixelRegion(PixCoord([1, 5, 3], [1, 1, 4])),
+     'poly[[1.000000pix, 1.000000pix], [5.000000pix, 1.000000pix], '
+     '[3.000000pix, 4.000000pix]]'),
+    (LinePixelRegion(PixCoord(1, 2), PixCoord(3, 4)),
+     'line[[1.000000pix, 2.000000pix], [3.000000pix, 4.000000pix]]'),
+    (PointPixelRegion(PixCoord(10, 10), visual=RegionVisual(symbol='+')),
+     'symbol[[10.000000pix, 10.000000pix], +]'),
+]
+
+# A point without a symbol is written as a "point" region, which the
+# CRTF reader does not parse.
+PIXEL_POINT = (PointPixelRegion(PixCoord(10, 10)),
+               'point[[10.000000pix, 10.000000pix]]')
+
+
+@pytest.mark.parametrize(('region', 'expected'),
+                         [*PIXEL_REGIONS, PIXEL_POINT])
+def test_serialize_pixel_region_default_coordsys(region, expected):
+    """
+    Regression test for issue #471 to ensure a pixel region serializes
+    in image coordinates when the output frame is a sky frame.
+    """
+    crtf_str = region.serialize(format='crtf')
+    assert crtf_str == (f'#CRTFv0\nglobal coord=J2000\n{expected}, '
+                        'coord=IMAGE\n')
+
+
+@pytest.mark.parametrize(('region', 'expected'),
+                         [*PIXEL_REGIONS, PIXEL_POINT])
+def test_serialize_pixel_region_image_coordsys(region, expected):
+    """
+    Test that pixel values are written with the pix unit.
+    """
+    crtf_str = region.serialize(format='crtf', coordsys='image')
+    assert crtf_str == f'#CRTFv0\nglobal coord=IMAGE\n{expected}\n'
+
+
+@pytest.mark.parametrize('coordsys', ['fk5', 'image'])
+@pytest.mark.parametrize('region', [item[0] for item in PIXEL_REGIONS])
+def test_pixel_region_roundtrip(region, coordsys):
+    crtf_str = region.serialize(format='crtf', coordsys=coordsys)
+    regions = Regions.parse(crtf_str, format='crtf')
+    assert len(regions) == 1
+    result = regions[0]
+
+    # The reader adds metadata that the input region does not have.
+    assert result == region.copy(meta=result.meta, visual=result.visual)
+
+
+def test_serialize_sky_and_pixel_regions():
+    """
+    Test that the output frame and the radius unit apply only to the sky
+    regions.
+    """
+    regions = Regions([CircleSkyRegion(SkyCoord(10, 20, unit='deg'),
+                                       1 * u.deg),
+                       CirclePixelRegion(PixCoord(10, 10), 3)])
+    crtf_str = regions.serialize(format='crtf', radunit='arcsec')
+    expected = ('#CRTFv0\nglobal coord=J2000\n'
+                'circle[[10.000009deg, 20.000002deg], 3600.000000"]\n'
+                'circle[[10.000000pix, 10.000000pix], 3.000000pix], '
+                'coord=IMAGE\n')
+    assert crtf_str == expected
+
+    result = Regions.parse(crtf_str, format='crtf')
+    assert isinstance(result[0], CircleSkyRegion)
+    assert isinstance(result[1], CirclePixelRegion)

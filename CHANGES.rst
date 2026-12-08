@@ -24,6 +24,12 @@ Bug Fixes
   sky regions, which wrapped uninitialized longitudes while
   concatenating the boundary edges. [#730]
 
+- Fixed serializing and writing pixel regions to the CRTF format. Pixel
+  regions are now always written in image coordinates with ``pix``
+  units. Previously, they raised a ``UnitConversionError`` unless
+  ``coordsys='image'`` was set, in which case the pixel values were
+  written with ``deg`` units. [#737]
+
 - Fixed ``RegionMeta`` and ``RegionVisual`` key handling. The
   ``RegionVisual`` key aliases are now recognized by the ``in``
   operator, ``del``, and the ``get`` and ``pop`` methods, the
