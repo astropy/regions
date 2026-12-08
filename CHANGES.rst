@@ -69,6 +69,13 @@ Bug Fixes
   ``arrow`` symbols of a copied region, and warns if the symbol has no
   DS9 equivalent. [#738]
 
+- Fixed ``regions.core`` resolving to the ``regions.core.core``
+  submodule instead of the ``regions.core`` subpackage, which broke
+  imports such as ``import regions.core.metadata``. The submodules of
+  the ``core``, ``shapes``, and ``io`` subpackages (e.g.,
+  ``regions.circle`` or ``regions.fits``) are no longer exposed as
+  attributes of the top-level ``regions`` namespace. [#739]
+
 API Changes
 ^^^^^^^^^^^
 

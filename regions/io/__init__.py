@@ -3,6 +3,7 @@
 This subpackage provides tools for reading and writing region files.
 """
 
+from . import crtf, ds9, fits
 from .crtf.connect import *  # noqa: F403
 from .crtf.core import *  # noqa: F403
 from .crtf.read import *  # noqa: F403
@@ -15,3 +16,16 @@ from .fits.connect import *  # noqa: F403
 from .fits.core import *  # noqa: F403
 from .fits.read import *  # noqa: F403
 from .fits.write import *  # noqa: F403
+
+__all__ = (crtf.connect.__all__
+           + crtf.core.__all__
+           + crtf.read.__all__
+           + crtf.write.__all__
+           + ds9.connect.__all__
+           + ds9.core.__all__
+           + ds9.read.__all__
+           + ds9.write.__all__
+           + fits.connect.__all__
+           + fits.core.__all__
+           + fits.read.__all__
+           + fits.write.__all__)
