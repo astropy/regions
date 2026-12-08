@@ -278,7 +278,7 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Possible values: a DS9 point symbol name (``'circle'``, ``'box'``,
     ``'diamond'``, ``'cross'``, ``'x'``, ``'arrow'``, or
-    ``'boxcircle'``) or a `Matplotlib`_ marker
+    ``'boxcircle'``), which a size can follow, or a `Matplotlib`_ marker
   - Ex: visual['symbol'] = 'diamond'
 
 * ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
@@ -306,10 +306,3 @@ The valid keys in the `~regions.RegionVisual` class are:
   ``color``, and the DS9 writer writes it as ``color``.
 
   - Ex: visual['edgecolor'] = 'blue'
-
-* ``default_style``: The default plotting style. If set to ``'ds9'``,
-  the DS9 plotting defaults are used. If not set or set to ``'mpl'`` or
-  `None`, the `Matplotlib`_ defaults are used, with the exception that
-  fill is turned off. The DS9 reader sets it to ``'ds9'``.
-
-  - Ex: visual['default_style'] = 'ds9'

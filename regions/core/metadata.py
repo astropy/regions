@@ -20,7 +20,7 @@ _MPL_COLOR_KEYS = ('color', 'edgecolor', 'facecolor', 'markeredgecolor',
 _MPL_KEYMAPS = MappingProxyType({
     'Text': (('color', 'color'),
              ('font', 'fontfamily'),
-             ('fontname', 'fontname'),
+             ('fontname', 'fontfamily'),
              ('fontsize', 'fontsize'),
              ('fontstyle', 'fontstyle'),
              ('fontweight', 'fontweight'),
@@ -59,8 +59,9 @@ def _to_bool(value):
     """
     Convert a value to a `bool`.
 
-    The CRTF reader stores booleans as strings. The strings ``'false'``
-    and ``'0'`` are `False`, in any case.
+    The CRTF reader stores booleans as strings. The strings
+    ``'false'``, ``'no'``, ``'off'``, ``'none'``, ``'0'``, and the empty
+    string are `False`, in any case.
 
     Parameters
     ----------
@@ -73,7 +74,8 @@ def _to_bool(value):
         The boolean value.
     """
     if isinstance(value, str):
-        return value.strip().lower() not in ('false', '0', '')
+        false_values = ('false', 'no', 'off', 'none', '0', '')
+        return value.strip().lower() not in false_values
     return bool(value)
 
 
@@ -167,10 +169,16 @@ class Meta(dict):
         super().__setitem__(self._validate_key(key), value)
 
     def __getitem__(self, key):
-        return super().__getitem__(self._map_key(key))
+        try:
+            return super().__getitem__(self._map_key(key))
+        except KeyError:
+            raise KeyError(key) from None
 
     def __delitem__(self, key):
-        super().__delitem__(self._map_key(key))
+        try:
+            super().__delitem__(self._map_key(key))
+        except KeyError:
+            raise KeyError(key) from None
 
     def __contains__(self, key):
         return super().__contains__(self._map_key(key))
@@ -216,7 +224,10 @@ class Meta(dict):
         result : object
             The value for the key or the default.
         """
-        return super().pop(self._map_key(key), *args)
+        try:
+            return super().pop(self._map_key(key), *args)
+        except KeyError:
+            raise KeyError(key) from None
 
     def update(self, *args, **kwargs):
         """
@@ -401,8 +412,13 @@ class RegionVisual(Meta):
             kwargs['fillstyle'] = 'full' if filled else 'none'
 
         marker = kwargs.get('marker')
-        if isinstance(marker, str):  # DS9 point symbol name
-            kwargs['marker'] = ds9_valid_symbols.get(marker, marker)
+        if isinstance(marker, str):
+            # A DS9 point symbol is a name that a size can follow.
+            name, _, size = marker.partition(' ')
+            if name in ds9_valid_symbols:
+                kwargs['marker'] = ds9_valid_symbols[name]
+                if size:
+                    kwargs.setdefault('markersize', size)
 
         fontsize = kwargs.get('fontsize')
         if isinstance(fontsize, str):  # CRTF font size in points
@@ -448,7 +464,7 @@ class RegionVisual(Meta):
                           'point': Line2D}
         return cbook.normalize_kwargs(kwargs, artist_classes[artist])
 
-    def define_mpl_kwargs(self, artist, *, kwargs=None):
+    def define_mpl_kwargs(self, artist, *, overrides=None):
         """
         Define a dictionary of matplotlib keywords for the input
         ``artist`` from the region's ``visual`` properties.
@@ -465,10 +481,11 @@ class RegionVisual(Meta):
             The matplotlib artist type. 'point' is a special case for
             Line2D with a marker only.
 
-        kwargs : dict, optional
+        overrides : dict, optional
             Matplotlib keyword arguments that override the visual
             properties. A ``color`` keyword overrides all of the color
-            properties.
+            properties, unless it is `None`. A ``linestyle`` keyword
+            also overrides the ``dashes`` property.
 
         Returns
         -------
@@ -489,11 +506,15 @@ class RegionVisual(Meta):
         mpl_kwargs = self._define_default_mpl_kwargs(artist)
         mpl_kwargs.update(self._to_mpl_kwargs(artist))
 
-        if kwargs:
-            kwargs = self._normalize_mpl_kwargs(artist, kwargs)
-            if 'color' in kwargs:
+        if overrides:
+            overrides = self._normalize_mpl_kwargs(artist, overrides)
+            if overrides.get('color') is None:
+                overrides.pop('color', None)
+            else:
                 for key in _MPL_COLOR_KEYS:
                     mpl_kwargs.pop(key, None)
-            mpl_kwargs.update(kwargs)
+            if 'linestyle' in overrides:
+                mpl_kwargs.pop('dashes', None)
+            mpl_kwargs.update(overrides)
 
         return mpl_kwargs

@@ -400,6 +400,75 @@ def test_serialize_point_symbol(symbol, expected):
     assert expected in region.serialize(format='ds9').split()
 
 
+@pytest.mark.parametrize(('visual', 'expected'), [
+    ({'symbol': 'diamond', 'symsize': 12}, ['point=diamond 12']),
+    ({'symbol': 'diamond', 'symsize': 12, 'markersize': 5},
+     ['point=diamond 5']),
+    ({'point': 'diamond 11'}, ['point=diamond 11']),
+    ({'point': 'diamond 11', 'symsize': 12}, ['point=diamond 12']),
+    ({'symbol': '+', 'symthick': 3}, ['point=cross', 'width=3']),
+    ({'symbol': '+', 'symthick': 3, 'markeredgewidth': 2},
+     ['point=cross', 'width=2']),
+])
+def test_serialize_point_symbol_size(visual, expected):
+    """
+    Test that the size and thickness of a point symbol are written.
+    """
+    region = PointPixelRegion(PixCoord(2, 2), visual=visual)
+    result = region.serialize(format='ds9')
+    for item in expected:
+        assert item in result
+
+
+def test_serialize_symthick_only_for_point():
+    region = CirclePixelRegion(PixCoord(2, 2), 3,
+                               visual={'linewidth': 2, 'symthick': 1})
+    result = region.serialize(format='ds9')
+    assert 'width=2' in result
+
+
+def test_serialize_point_symbol_invalid():
+    region = PointPixelRegion(PixCoord(2, 2), visual={'symbol': '*'})
+    match = 'Unable to serialize marker'
+    with pytest.warns(AstropyUserWarning, match=match):
+        result = region.serialize(format='ds9')
+    assert 'point=' not in result
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+def test_artist_keywords_override_visual():
+    """
+    Test that keywords input to ``as_artist`` override the visual
+    attributes of regions read from a DS9 file.
+    """
+    region_str = ('image\n'
+                  'circle(101.0,101.0,3.0) # color=blue width=2 fill=1\n'
+                  'point(101.0,101.0) # color=blue point=diamond 11\n'
+                  'text(101.0,101.0) # text={Text} '
+                  'font="times 14 bold italic"\n'
+                  'line(1,1,4,4) # color=blue dash=1')
+    circle, point, text, line = Regions.parse(region_str, format='ds9')
+
+    artist = circle.as_artist(color='red', lw=4)
+    assert artist.get_edgecolor() == (1, 0, 0, 1)
+    assert artist.get_facecolor() == (1, 0, 0, 1)
+    assert artist.get_linewidth() == 4
+
+    artist = point.as_artist(color='red', ms=3)
+    assert artist.get_markeredgecolor() == 'red'
+    assert artist.get_markersize() == 3
+
+    artist = text.as_artist(fontsize=20, ha='left', family='monospace')
+    assert artist.get_fontsize() == 20
+    assert artist.get_ha() == 'left'
+    assert artist.get_fontfamily() == ['monospace']
+    assert artist.get_fontweight() == 'bold'
+
+    artist = line.as_artist(ls=':', c='red')
+    assert artist.get_linestyle() == ':'
+    assert artist.get_color() == 'red'
+
+
 def test_serialize_copied_marker():
     """
     Test that the boxcircle and arrow markers are written for a copied

@@ -128,7 +128,7 @@ class PointPixelRegion(PixelRegion):
         from matplotlib.lines import Line2D
 
         mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                   kwargs=kwargs)
+                                                   overrides=kwargs)
 
         return Line2D([self.center.x - origin[0]],
                       [self.center.y - origin[1]], **mpl_kwargs)

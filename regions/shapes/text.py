@@ -116,7 +116,7 @@ class TextPixelRegion(PointPixelRegion):
         from matplotlib.text import Text
 
         mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                   kwargs=kwargs)
+                                                   overrides=kwargs)
 
         return Text(self.center.x - origin[0], self.center.y - origin[1],
                     self.text, **mpl_kwargs)

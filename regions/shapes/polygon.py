@@ -221,7 +221,7 @@ class PolygonPixelRegion(PixelRegion):
                         self.vertices.y - origin[1]]).transpose()
 
         mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                   kwargs=kwargs)
+                                                   overrides=kwargs)
 
         return Polygon(xy=xy, **mpl_kwargs)
 

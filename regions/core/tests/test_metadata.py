@@ -8,12 +8,16 @@ from types import MappingProxyType
 import numpy as np
 import pytest
 
-from regions._utils.markers import boxcircle
+from regions._utils.markers import arrow, boxcircle
 from regions._utils.optional_deps import HAS_MATPLOTLIB
 from regions.core.metadata import RegionMeta, RegionVisual
 from regions.core.pixcoord import PixCoord
-from regions.shapes import (CirclePixelRegion, LinePixelRegion,
-                            PointPixelRegion, TextPixelRegion)
+from regions.shapes import (CircleAnnulusPixelRegion, CirclePixelRegion,
+                            EllipseAnnulusPixelRegion, EllipsePixelRegion,
+                            LinePixelRegion, PointPixelRegion,
+                            PolygonPixelRegion, RectangleAnnulusPixelRegion,
+                            RectanglePixelRegion, RegularPolygonPixelRegion,
+                            TextPixelRegion)
 
 META_CLASSES = [(RegionMeta, {'text': 'hello world', 'tag': ['Tag1', 'Tag2']}),
                 (RegionVisual, {'color': 'blue', 'fontsize': 12})]
@@ -196,10 +200,14 @@ class TestKeyAliases:
         del visual['point']
         assert visual == {'color': 'red'}
         assert visual.pop('width', 3) == 3
-        with pytest.raises(KeyError, match='linewidth'):
+        with pytest.raises(KeyError, match="^'width'$"):
             visual.pop('width')
-        with pytest.raises(KeyError, match='symbol'):
+        with pytest.raises(KeyError, match="^'point'$"):
             del visual['point']
+        with pytest.raises(KeyError, match="^'point'$"):
+            visual['point']
+        with pytest.raises(KeyError, match="^'symbol'$"):
+            visual['symbol']
 
     def test_setdefault_alias_keeps_existing_value(self):
         visual = RegionVisual(linewidth=2)
@@ -359,6 +367,9 @@ class TestDefineMplKwargs:
                   'fill': True},
          {'fontfamily': 'helvetica', 'fontsize': 10, 'fontweight': 'bold',
           'fontstyle': 'italic', 'rotation': 30}),
+        ('Text', {'fontname': 'times'}, {'fontfamily': 'times'}),
+        ('Text', {'fontname': 'times', 'font': 'helvetica'},
+         {'fontfamily': 'times'}),
         ('Text', {'fontstyle': 'roman'}, {'fontstyle': 'normal'}),
         ('Text', {'fontstyle': 'ITALIC'}, {'fontstyle': 'italic'}),
         ('Text', {'fontstyle': 'bold'},
@@ -376,15 +387,31 @@ class TestDefineMplKwargs:
 
     @pytest.mark.parametrize(('symbol', 'marker'), [
         ('circle', 'o'), ('box', 's'), ('diamond', 'D'), ('x', 'x'),
-        ('cross', '+'), ('+', '+'), ('*', '*')])
+        ('cross', '+'), ('arrow', arrow), ('boxcircle', boxcircle),
+        ('+', '+'), ('*', '*'), (' ', ' ')])
     def test_ds9_symbol_name(self, symbol, marker):
         kwargs = RegionVisual(point=symbol).define_mpl_kwargs('point')
         assert kwargs == {'marker': marker, 'fillstyle': 'none'}
 
+    @pytest.mark.parametrize(('visual', 'markersize'), [
+        ({'point': 'diamond 11'}, '11'),
+        ({'point': 'diamond 11', 'symsize': 7}, 7),
+        ({'point': 'diamond 11', 'markersize': 5}, 5),
+    ])
+    def test_ds9_symbol_size(self, visual, markersize):
+        kwargs = RegionVisual(visual).define_mpl_kwargs('point')
+        assert kwargs == {'marker': 'D', 'markersize': markersize,
+                          'fillstyle': 'none'}
+
     @pytest.mark.parametrize(('artist', 'visual', 'expected'), [
         ('Text', {'usetex': 'false'}, {'usetex': False}),
         ('Text', {'usetex': 'False'}, {'usetex': False}),
+        ('Text', {'usetex': 'no'}, {'usetex': False}),
+        ('Text', {'usetex': 'off'}, {'usetex': False}),
+        ('Text', {'usetex': 'none'}, {'usetex': False}),
+        ('Text', {'usetex': ''}, {'usetex': False}),
         ('Text', {'usetex': 'true'}, {'usetex': True}),
+        ('Text', {'usetex': 'yes'}, {'usetex': True}),
         ('Text', {'usetex': True}, {'usetex': True}),
         ('Text', {'fontsize': '11pt'}, {'fontsize': '11'}),
         ('Text', {'fontsize': 'large'}, {'fontsize': 'large'}),
@@ -431,8 +458,8 @@ class TestDefineMplKwargs:
         kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
         assert kwargs == expected
 
-    def test_kwargs_without_visual(self):
-        kwargs = RegionVisual().define_mpl_kwargs('Patch', kwargs={})
+    def test_empty_overrides(self):
+        kwargs = RegionVisual().define_mpl_kwargs('Patch', overrides={})
         assert kwargs == {'fill': False}
 
 
@@ -464,19 +491,30 @@ class TestArtist:
           'fillstyle': 'none'}),
         ('Line2D', {'linewidth': 2, 'color': 'blue'}, {'lw': 5, 'ls': ':'},
          {'color': 'blue', 'linewidth': 5, 'linestyle': ':'}),
+        ('Line2D', {'dashes': (5, 2)}, {'ls': ':'}, {'linestyle': ':'}),
+        ('Line2D', {'dashes': (5, 2)}, {'lw': 2},
+         {'dashes': (5, 2), 'linewidth': 2}),
+        ('Text', {'font': 'helvetica', 'fontname': 'times'},
+         {'family': 'courier'}, {'fontfamily': 'courier'}),
+        ('Patch', {'default_style': 'ds9'}, {'color': None},
+         {'edgecolor': '#00ff00', 'facecolor': '#00ff00', 'fill': False}),
+        ('point', {'color': 'blue'}, {'color': None, 'ms': 3},
+         {'color': 'blue', 'marker': 'o', 'markersize': 3,
+          'fillstyle': 'none'}),
     ])
     def test_kwargs_override_visual(self, artist, visual, kwargs, expected):
         visual = RegionVisual(visual)
         input_kwargs = kwargs.copy()
-        result = visual.define_mpl_kwargs(artist, kwargs=kwargs)
+        result = visual.define_mpl_kwargs(artist, overrides=kwargs)
         assert result == expected
         assert kwargs == input_kwargs
 
     def test_kwargs_alias_conflict(self):
         match = 'which are aliases of one another'
         with pytest.raises(TypeError, match=match):
-            RegionVisual().define_mpl_kwargs('Text', kwargs={'size': 1,
-                                                             'fontsize': 2})
+            RegionVisual().define_mpl_kwargs('Text',
+                                             overrides={'size': 1,
+                                                        'fontsize': 2})
 
     @pytest.mark.parametrize('artist', ['Patch', 'point', 'Text', 'Line2D'])
     def test_valid_keys_are_valid_for_artist(self, artist):
@@ -548,3 +586,36 @@ class TestArtist:
         assert artist.get_fontsize() == 20
         assert artist.get_fontstyle() == 'italic'
         assert artist.get_ha() == 'left'
+
+    @pytest.mark.parametrize('region', [
+        CirclePixelRegion(PixCoord(5, 5), 2),
+        EllipsePixelRegion(PixCoord(5, 5), 3, 2),
+        RectanglePixelRegion(PixCoord(5, 5), 3, 2),
+        PolygonPixelRegion(PixCoord([1, 3, 2], [1, 1, 4])),
+        RegularPolygonPixelRegion(PixCoord(5, 5), 5, 2),
+        CircleAnnulusPixelRegion(PixCoord(5, 5), 1, 2),
+        EllipseAnnulusPixelRegion(PixCoord(5, 5), 1, 2, 2, 4),
+        RectangleAnnulusPixelRegion(PixCoord(5, 5), 1, 2, 2, 4),
+    ])
+    def test_patch_region_keywords(self, region):
+        region.visual = {'color': 'blue', 'linewidth': 1,
+                         'default_style': 'ds9'}
+        artist = draw_region(region)
+        assert artist.get_edgecolor() == (0, 0, 1, 1)
+        assert artist.get_linewidth() == 1
+        assert not artist.get_fill()
+
+        artist = draw_region(region, color='red', lw=3, fill=True)
+        assert artist.get_edgecolor() == (1, 0, 0, 1)
+        assert artist.get_facecolor() == (1, 0, 0, 1)
+        assert artist.get_linewidth() == 3
+        assert artist.get_fill()
+
+        artist = draw_region(region, ec='red')
+        assert artist.get_edgecolor() == (1, 0, 0, 1)
+
+    def test_line(self):
+        visual = {'dashes': (5, 2), 'color': 'blue'}
+        artist = draw_region(make_region('Line2D', visual), ls=':', c='red')
+        assert artist.get_linestyle() == ':'
+        assert artist.get_color() == 'red'

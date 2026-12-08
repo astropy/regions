@@ -174,7 +174,7 @@ class CompoundPixelRegion(PixelRegion):
             # set mpl_kwargs before as_artist is called on region1 and
             # region2
             mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                       kwargs=kwargs)
+                                                       overrides=kwargs)
 
             patch_inner = self.region1.as_artist(origin=origin)
             patch_outer = self.region2.as_artist(origin=origin)

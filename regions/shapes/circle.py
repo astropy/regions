@@ -232,7 +232,7 @@ class CirclePixelRegion(PixelRegion):
         xy = self.center.x - origin[0], self.center.y - origin[1]
         radius = self.radius
         mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                   kwargs=kwargs)
+                                                   overrides=kwargs)
 
         return Circle(xy=xy, radius=radius, **mpl_kwargs)
 

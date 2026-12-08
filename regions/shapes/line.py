@@ -126,7 +126,7 @@ class LinePixelRegion(PixelRegion):
         from matplotlib.lines import Line2D
 
         mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
-                                                   kwargs=kwargs)
+                                                   overrides=kwargs)
 
         return Line2D([self.start.x, self.end.x], [self.start.y, self.end.y],
                       **mpl_kwargs)

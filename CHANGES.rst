@@ -31,12 +31,11 @@ Bug Fixes
   ``symbol``, ``symthick``, and ``fill`` keys and the CRTF and DS9
   ``fontstyle`` values, and ignores the unsupported keys. [#737]
 
-- Fixed the ``RegionMeta`` and ``RegionVisual`` ``setdefault`` method
-  overwriting an existing value when called with a key alias. [#737]
+- Fixed the ``RegionVisual`` ``setdefault`` method overwriting an
+  existing value when called with a key alias. [#737]
 
-- Fixed the ``RegionMeta`` and ``RegionVisual`` key aliases not being
-  recognized by the ``in`` operator, ``del``, and the ``get`` and
-  ``pop`` methods. [#737]
+- Fixed the ``RegionVisual`` key aliases not being recognized by the
+  ``in`` operator, ``del``, and the ``get`` and ``pop`` methods. [#737]
 
 - Fixed ``RegionMeta`` and ``RegionVisual`` not validating keys set
   with the ``|=`` operator. [#737]
@@ -59,23 +58,31 @@ Bug Fixes
 - Fixed matplotlib keywords input to the ``plot`` and ``as_artist``
   methods conflicting with the ``visual`` attributes of the region.
   Keyword aliases such as ``lw`` and ``fontsize`` now override the
-  ``visual`` attributes, and a ``color`` keyword overrides all of the
-  ``visual`` colors. [#737]
+  ``visual`` attributes, a ``color`` keyword overrides all of the
+  ``visual`` colors, and a ``linestyle`` keyword overrides the
+  ``dashes`` key. [#737]
 
 - Fixed the ``color`` key in ``visual`` not setting the fill color of
-  filled regions, and the ``edgecolor`` and ``facecolor`` keys being
-  ignored for point regions. [#737]
+  filled regions, and the ``edgecolor`` and ``facecolor`` keys raising
+  an error when plotting point regions. A filled region read from a DS9
+  file without a color is now filled with the DS9 default green
+  instead of the matplotlib default color. [#737]
 
 - Fixed DS9 point symbol names, such as ``'diamond'``, set with the
   ``symbol`` or ``point`` key in ``visual`` not being plotted or written
-  to DS9 files. [#737]
+  to DS9 files. The DS9 writer now also writes the ``symsize`` and
+  ``symthick`` keys of point regions, and it warns if the ``symbol`` has
+  no DS9 equivalent. [#737]
 
 - Fixed the DS9 writer dropping the ``boxcircle`` and ``arrow`` point
   symbols of a copied region, such as one returned by ``to_pixel`` or
   ``to_sky``. [#737]
 
 - Fixed plotting of regions with a ``visual`` value of ``None``, which
-  is now treated as not set. [#737]
+  is now treated as not set when plotting. [#737]
+
+- Fixed the ``KeyError`` for a missing ``RegionVisual`` key alias
+  naming the key that the alias maps to instead of the alias. [#737]
 
 API Changes
 ^^^^^^^^^^^
@@ -100,8 +107,8 @@ API Changes
   with their full names, such as ``fontsize`` and
   ``horizontalalignment`` instead of ``size`` and ``ha``. For point
   regions it returns ``color`` instead of ``markeredgecolor``. It also
-  has a new ``kwargs`` keyword for keywords that override the ``visual``
-  attributes. [#737]
+  has a new ``overrides`` keyword for matplotlib keywords that override
+  the ``visual`` attributes. [#737]
 
 
 0.13 (2026-10-16)

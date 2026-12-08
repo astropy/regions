@@ -251,17 +251,28 @@ def _translate_metadata_to_ds9(region, shape):
 
     # point region marker width
     markeredgewidth = meta.pop('markeredgewidth', None)
+    symthick = meta.pop('symthick', None)
+    if markeredgewidth is None and shape == 'point':
+        markeredgewidth = symthick
     if markeredgewidth is not None:
         meta['width'] = markeredgewidth
 
     marker = meta.pop('marker', None)
     symbol = meta.pop('symbol', None)
+    symsize = meta.pop('symsize', None)
     if marker is None:
         marker = symbol
     if marker is not None:
+        if isinstance(marker, str):
+            # A DS9 point symbol is a name that a size can follow.
+            marker, _, size = marker.partition(' ')
+            if symsize is None and size:
+                symsize = size
         ds9_symbol = _get_ds9_symbol(marker)
         if ds9_symbol is not None:
             markersize = meta.pop('markersize', None)
+            if markersize is None:
+                markersize = symsize
             msize = ''
             if markersize is not None:
                 msize = f' {markersize}'
