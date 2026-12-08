@@ -2,11 +2,13 @@
 """
 Tests for the metadata module.
 """
+import pickle
 from types import MappingProxyType
 
 import numpy as np
 import pytest
 
+from regions._utils.markers import boxcircle
 from regions._utils.optional_deps import HAS_MATPLOTLIB
 from regions.core.metadata import RegionMeta, RegionVisual
 from regions.core.pixcoord import PixCoord
@@ -43,6 +45,21 @@ def make_region(artist, visual):
     if artist == 'Text':
         return TextPixelRegion(center, 'text', visual=visual)
     return LinePixelRegion(center, PixCoord(2, 2), visual=visual)
+
+
+def draw_region(region, **kwargs):
+    """
+    Draw a pixel region on a matplotlib canvas and return its artist.
+    """
+    import matplotlib.pyplot as plt
+
+    fig, ax = plt.subplots()
+    try:
+        artist = region.plot(ax=ax, **kwargs)
+        fig.canvas.draw()
+    finally:
+        plt.close(fig)
+    return artist
 
 
 class TestMeta:
@@ -100,10 +117,6 @@ class TestMeta:
         with pytest.raises(KeyError, match=match):
             meta |= {'invalid': 1}
         with pytest.raises(KeyError, match=match):
-            meta | {'invalid': 1}
-        with pytest.raises(KeyError, match=match):
-            {'invalid': 1} | meta
-        with pytest.raises(KeyError, match=match):
             cls.fromkeys(['invalid'])
         assert meta == meta_dict
 
@@ -131,30 +144,36 @@ class TestMeta:
         assert meta.setdefault('comment') is None
         assert meta == {'text': 'a', 'name': 'c', 'comment': None}
 
-    def test_or_operators(self):
+    def test_or_operator_returns_dict(self):
         meta = RegionMeta(text='a')
-        result = meta | {'name': 'b'}
-        assert isinstance(result, RegionMeta)
-        assert result == {'text': 'a', 'name': 'b'}
+        visual = RegionVisual(width=2)
 
-        result = {'text': 'c', 'name': 'b'} | meta
-        assert isinstance(result, RegionMeta)
-        assert result == {'text': 'a', 'name': 'b'}
+        result = meta | visual
+        assert type(result) is dict
+        assert result == {'text': 'a', 'linewidth': 2}
+
+        result = {'other': 1} | meta
+        assert type(result) is dict
+        assert result == {'other': 1, 'text': 'a'}
 
         # The operands are unchanged.
         assert meta == {'text': 'a'}
+        assert visual == {'linewidth': 2}
 
+    def test_ior_operator(self):
+        meta = RegionMeta(text='a')
         meta2 = meta
         meta2 |= {'name': 'b'}
         assert meta2 is meta
+        assert isinstance(meta, RegionMeta)
         assert meta == {'text': 'a', 'name': 'b'}
 
-    def test_or_operators_invalid_type(self):
-        meta = RegionMeta(text='a')
-        with pytest.raises(TypeError, match='unsupported operand'):
-            meta | 1
-        with pytest.raises(TypeError, match='unsupported operand'):
-            1 | meta
+    @pytest.mark.parametrize('cls', [RegionMeta, RegionVisual])
+    def test_pickle(self, cls):
+        meta = cls(line=[1, 1], textrotate=1)
+        result = pickle.loads(pickle.dumps(meta))
+        assert type(result) is cls
+        assert result == meta
 
 
 class TestKeyAliases:
@@ -195,16 +214,24 @@ class TestKeyAliases:
         visual.update(items)
         assert visual == {'linewidth': 1}
 
+    def test_keyword_overrides_positional(self):
+        assert RegionVisual({'linewidth': 1}, width=2) == {'linewidth': 2}
+        assert RegionVisual({'width': 1}, linewidth=2) == {'linewidth': 2}
+        visual = RegionVisual()
+        visual.update({'linewidth': 1}, width=2)
+        assert visual == {'linewidth': 2}
+
 
 class TestDefineMplKwargs:
     def test_mpl_style(self):
         visual = RegionVisual({'color': 'blue'})
 
         kwargs = visual.define_mpl_kwargs('Patch')
-        assert kwargs == {'edgecolor': 'blue', 'fill': False}
+        assert kwargs == {'edgecolor': 'blue', 'facecolor': 'blue',
+                          'fill': False}
 
         kwargs = visual.define_mpl_kwargs('point')
-        assert kwargs == {'markeredgecolor': 'blue', 'fillstyle': 'none',
+        assert kwargs == {'color': 'blue', 'fillstyle': 'none',
                           'marker': 'o'}
 
         kwargs = visual.define_mpl_kwargs('Text')
@@ -222,31 +249,39 @@ class TestDefineMplKwargs:
         visual = RegionVisual(default_style='ds9')
 
         kwargs = visual.define_mpl_kwargs('Patch')
-        assert kwargs == {'edgecolor': '#00ff00', 'fill': False}
+        assert kwargs == {'edgecolor': '#00ff00', 'facecolor': '#00ff00',
+                          'fill': False}
 
         kwargs = visual.define_mpl_kwargs('Text')
-        assert kwargs == {'color': '#00ff00', 'ha': 'center',
-                          'va': 'center'}
+        assert kwargs == {'color': '#00ff00',
+                          'horizontalalignment': 'center',
+                          'verticalalignment': 'center'}
 
         kwargs = visual.define_mpl_kwargs('Line2D')
         assert kwargs == {'color': '#00ff00'}
 
         kwargs = visual.define_mpl_kwargs('point')
-        marker = kwargs.pop('marker')
-        assert marker not in (None, 'o')
-        assert kwargs == {'markeredgecolor': '#00ff00', 'markersize': 11,
+        assert kwargs.pop('marker') is boxcircle
+        assert kwargs == {'color': '#00ff00', 'markersize': 11,
                           'fillstyle': 'none'}
 
     @pytest.mark.parametrize('color', ['green', 'Green', 'GREEN'])
     def test_ds9_style_green(self, color):
         visual = RegionVisual(color=color, default_style='ds9')
         kwargs = visual.define_mpl_kwargs('Patch')
-        assert kwargs == {'edgecolor': '#00ff00', 'fill': False}
+        assert kwargs == {'edgecolor': '#00ff00', 'facecolor': '#00ff00',
+                          'fill': False}
 
         # Green is the matplotlib green for the matplotlib style.
         visual = RegionVisual(color=color)
         kwargs = visual.define_mpl_kwargs('Patch')
-        assert kwargs == {'edgecolor': color, 'fill': False}
+        assert kwargs == {'edgecolor': color, 'facecolor': color,
+                          'fill': False}
+
+    def test_ds9_style_green_only_for_colors(self):
+        visual = RegionVisual(linestyle='green', default_style='ds9')
+        kwargs = visual.define_mpl_kwargs('Line2D')
+        assert kwargs == {'color': '#00ff00', 'linestyle': 'green'}
 
     def test_ds9_style_array_color(self):
         color = np.array([1.0, 0.0, 0.0])
@@ -276,7 +311,8 @@ class TestDefineMplKwargs:
         assert visual.define_mpl_kwargs('Text') == {'color': expected}
         assert visual.define_mpl_kwargs('Line2D') == {'color': expected}
         kwargs = visual.define_mpl_kwargs('point')
-        assert kwargs['markeredgecolor'] == expected
+        assert kwargs['color'] == expected
+        assert kwargs['markerfacecolor'] == expected
 
         # The visual metadata are unchanged.
         assert visual == {'color': color, 'facecolor': color}
@@ -299,6 +335,8 @@ class TestDefineMplKwargs:
                    'linestyle': 'dashed'},
          {'fill': True, 'facecolor': 'red', 'linewidth': 2,
           'linestyle': 'dashed'}),
+        ('Patch', {'color': 'red', 'fill': True},
+         {'edgecolor': 'red', 'facecolor': 'red', 'fill': True}),
         ('Line2D', {'color': 'red', 'linewidth': 2, 'facecolor': 'blue',
                     'fill': True, 'symbol': 'x'},
          {'color': 'red', 'linewidth': 2}),
@@ -311,28 +349,78 @@ class TestDefineMplKwargs:
          {'marker': 'o', 'fillstyle': 'full'}),
         ('point', {'fill': False},
          {'marker': 'o', 'fillstyle': 'none'}),
+        ('point', {'color': 'red', 'fill': True},
+         {'color': 'red', 'marker': 'o', 'fillstyle': 'full'}),
+        ('point', {'edgecolor': 'blue', 'facecolor': 'red'},
+         {'markeredgecolor': 'blue', 'markerfacecolor': 'red',
+          'marker': 'o', 'fillstyle': 'none'}),
         ('Text', {'font': 'helvetica', 'fontsize': 10, 'fontweight': 'bold',
                   'fontstyle': 'italic', 'textangle': 30, 'linewidth': 2,
                   'fill': True},
-         {'family': 'helvetica', 'size': 10, 'weight': 'bold',
-          'style': 'italic', 'rotation': 30}),
-        ('Text', {'fontstyle': 'roman'}, {'style': 'normal'}),
+         {'fontfamily': 'helvetica', 'fontsize': 10, 'fontweight': 'bold',
+          'fontstyle': 'italic', 'rotation': 30}),
+        ('Text', {'fontstyle': 'roman'}, {'fontstyle': 'normal'}),
+        ('Text', {'fontstyle': 'ITALIC'}, {'fontstyle': 'italic'}),
         ('Text', {'fontstyle': 'bold'},
-         {'style': 'normal', 'weight': 'bold'}),
+         {'fontstyle': 'normal', 'fontweight': 'bold'}),
+        ('Text', {'fontstyle': 'Bold'},
+         {'fontstyle': 'normal', 'fontweight': 'bold'}),
         ('Text', {'fontstyle': 'bold-italic'},
-         {'style': 'italic', 'weight': 'bold'}),
+         {'fontstyle': 'italic', 'fontweight': 'bold'}),
         ('Text', {'fontstyle': 'bold', 'fontweight': 'light'},
-         {'style': 'normal', 'weight': 'light'}),
+         {'fontstyle': 'normal', 'fontweight': 'light'}),
     ])
     def test_translation(self, artist, visual, expected):
         kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
         assert kwargs == expected
 
+    @pytest.mark.parametrize(('symbol', 'marker'), [
+        ('circle', 'o'), ('box', 's'), ('diamond', 'D'), ('x', 'x'),
+        ('cross', '+'), ('+', '+'), ('*', '*')])
+    def test_ds9_symbol_name(self, symbol, marker):
+        kwargs = RegionVisual(point=symbol).define_mpl_kwargs('point')
+        assert kwargs == {'marker': marker, 'fillstyle': 'none'}
+
+    @pytest.mark.parametrize(('artist', 'visual', 'expected'), [
+        ('Text', {'usetex': 'false'}, {'usetex': False}),
+        ('Text', {'usetex': 'False'}, {'usetex': False}),
+        ('Text', {'usetex': 'true'}, {'usetex': True}),
+        ('Text', {'usetex': True}, {'usetex': True}),
+        ('Text', {'fontsize': '11pt'}, {'fontsize': '11'}),
+        ('Text', {'fontsize': 'large'}, {'fontsize': 'large'}),
+        ('Patch', {'fill': 'false'}, {'fill': False}),
+        ('Patch', {'fill': 'true'}, {'fill': True}),
+        ('Patch', {'fill': '0'}, {'fill': False}),
+        ('Patch', {'fill': 1}, {'fill': True}),
+        ('point', {'fill': 'false'}, {'marker': 'o', 'fillstyle': 'none'}),
+        ('point', {'fill': '1'}, {'marker': 'o', 'fillstyle': 'full'}),
+    ])
+    def test_string_values(self, artist, visual, expected):
+        """
+        Test the string values that the CRTF reader stores.
+        """
+        kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
+        assert kwargs == expected
+
+    @pytest.mark.parametrize(('artist', 'visual', 'expected'), [
+        ('Patch', {'color': None, 'default_style': 'ds9'},
+         {'edgecolor': '#00ff00', 'facecolor': '#00ff00', 'fill': False}),
+        ('Patch', {'fill': None, 'linewidth': None}, {'fill': False}),
+        ('point', {'markersize': None, 'symsize': 5},
+         {'markersize': 5, 'marker': 'o', 'fillstyle': 'none'}),
+        ('point', {'marker': None}, {'marker': 'o', 'fillstyle': 'none'}),
+        ('Line2D', {'dashes': None, 'color': 'red'}, {'color': 'red'}),
+        ('Text', {'usetex': None, 'rotation': None}, {}),
+    ])
+    def test_none_value_is_unset(self, artist, visual, expected):
+        kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
+        assert kwargs == expected
+
     @pytest.mark.parametrize(('artist', 'visual', 'expected'), [
         ('Patch', {'color': 'blue', 'edgecolor': 'red'},
-         {'edgecolor': 'red', 'fill': False}),
+         {'edgecolor': 'red', 'facecolor': 'blue', 'fill': False}),
         ('Patch', {'edgecolor': 'red', 'color': 'blue'},
-         {'edgecolor': 'red', 'fill': False}),
+         {'edgecolor': 'red', 'facecolor': 'blue', 'fill': False}),
         ('point', {'markersize': 3, 'symsize': 5},
          {'markersize': 3, 'marker': 'o', 'fillstyle': 'none'}),
         ('point', {'marker': '+', 'symbol': 'x'},
@@ -343,26 +431,120 @@ class TestDefineMplKwargs:
         kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
         assert kwargs == expected
 
-    @pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+    def test_kwargs_without_visual(self):
+        kwargs = RegionVisual().define_mpl_kwargs('Patch', kwargs={})
+        assert kwargs == {'fill': False}
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+class TestArtist:
+    @pytest.mark.parametrize(('artist', 'visual', 'kwargs', 'expected'), [
+        ('Text', {'fontsize': 10}, {'size': 20}, {'fontsize': 20}),
+        ('Text', {'fontsize': 10}, {'fontsize': 20}, {'fontsize': 20}),
+        ('Text', {'fontweight': 'bold', 'default_style': 'ds9'},
+         {'ha': 'left', 'weight': 'light'},
+         {'color': '#00ff00', 'fontweight': 'light',
+          'horizontalalignment': 'left', 'verticalalignment': 'center'}),
+        ('Text', {'default_style': 'ds9'},
+         {'horizontalalignment': 'left', 'va': 'top'},
+         {'color': '#00ff00', 'horizontalalignment': 'left',
+          'verticalalignment': 'top'}),
+        ('Patch', {'linewidth': 2}, {'lw': 5}, {'linewidth': 5,
+                                                'fill': False}),
+        ('Patch', {'color': 'blue'}, {'ec': 'red'},
+         {'edgecolor': 'red', 'facecolor': 'blue', 'fill': False}),
+        ('Patch', {'color': 'blue', 'default_style': 'ds9'},
+         {'color': 'red'}, {'color': 'red', 'fill': False}),
+        ('Patch', {'facecolor': 'blue', 'edgecolor': 'blue'},
+         {'color': 'red', 'fill': True}, {'color': 'red', 'fill': True}),
+        ('point', {'default_style': 'ds9', 'edgecolor': 'blue',
+                   'facecolor': 'blue', 'marker': '+'},
+         {'c': 'red', 'ms': 3},
+         {'color': 'red', 'marker': '+', 'markersize': 3,
+          'fillstyle': 'none'}),
+        ('Line2D', {'linewidth': 2, 'color': 'blue'}, {'lw': 5, 'ls': ':'},
+         {'color': 'blue', 'linewidth': 5, 'linestyle': ':'}),
+    ])
+    def test_kwargs_override_visual(self, artist, visual, kwargs, expected):
+        visual = RegionVisual(visual)
+        input_kwargs = kwargs.copy()
+        result = visual.define_mpl_kwargs(artist, kwargs=kwargs)
+        assert result == expected
+        assert kwargs == input_kwargs
+
+    def test_kwargs_alias_conflict(self):
+        match = 'which are aliases of one another'
+        with pytest.raises(TypeError, match=match):
+            RegionVisual().define_mpl_kwargs('Text', kwargs={'size': 1,
+                                                             'fontsize': 2})
+
     @pytest.mark.parametrize('artist', ['Patch', 'point', 'Text', 'Line2D'])
     def test_valid_keys_are_valid_for_artist(self, artist):
         """
-        Test that a region can be plotted with any valid visual key.
+        Test that a region can be drawn with any valid visual key.
         """
         assert set(VISUAL_VALUES) == set(RegionVisual.valid_keys)
         for key, value in VISUAL_VALUES.items():
             region = make_region(artist, {key: value})
-            assert region.as_artist() is not None
+            assert draw_region(region) is not None
 
-    @pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
-    def test_artist_properties(self):
-        visual = {'point': '+', 'symsize': 7, 'symthick': 3, 'fill': True}
-        artist = make_region('point', visual).as_artist()
-        assert artist.get_marker() == '+'
+    @pytest.mark.parametrize('artist', ['Patch', 'point', 'Text', 'Line2D'])
+    def test_string_values_can_be_drawn(self, artist):
+        """
+        Test that a region can be drawn with the string values that the
+        CRTF reader stores.
+        """
+        visual = {'color': '2ee6d6', 'linewidth': '2', 'linestyle': '-',
+                  'symsize': '3', 'symthick': '2', 'symbol': '+',
+                  'font': 'DejaVu Sans', 'fontsize': '10pt',
+                  'fontstyle': 'bold', 'usetex': 'false',
+                  'labelcolor': 'green', 'labelpos': 'top'}
+        assert draw_region(make_region(artist, visual)) is not None
+
+    def test_point(self):
+        visual = {'point': 'diamond', 'symsize': 7, 'symthick': 3,
+                  'color': 'red', 'fill': True}
+        artist = draw_region(make_region('point', visual))
+        assert artist.get_marker() == 'D'
         assert artist.get_markersize() == 7
         assert artist.get_markeredgewidth() == 3
         assert artist.get_fillstyle() == 'full'
+        assert artist.get_markeredgecolor() == 'red'
+        assert artist.get_markerfacecolor() == 'red'
 
-        artist = make_region('Text', {'fontstyle': 'bold'}).as_artist()
+        artist = draw_region(make_region('point', visual), color='blue')
+        assert artist.get_markeredgecolor() == 'blue'
+        assert artist.get_markerfacecolor() == 'blue'
+
+    def test_patch(self):
+        visual = {'color': 'red', 'fill': True, 'default_style': 'ds9'}
+        artist = draw_region(make_region('Patch', visual))
+        assert artist.get_fill()
+        assert artist.get_edgecolor() == (1, 0, 0, 1)
+        assert artist.get_facecolor() == (1, 0, 0, 1)
+
+        # A color keyword must not emit a matplotlib warning.
+        artist = draw_region(make_region('Patch', visual), color='blue',
+                             lw=3)
+        assert artist.get_edgecolor() == (0, 0, 1, 1)
+        assert artist.get_facecolor() == (0, 0, 1, 1)
+        assert artist.get_linewidth() == 3
+
+        artist = draw_region(make_region('Patch', {'fill': 'false'}))
+        assert not artist.get_fill()
+
+    def test_text(self):
+        visual = {'fontsize': '11pt', 'fontstyle': 'bold',
+                  'usetex': 'false', 'default_style': 'ds9'}
+        artist = draw_region(make_region('Text', visual))
+        assert artist.get_fontsize() == 11
         assert artist.get_fontstyle() == 'normal'
         assert artist.get_fontweight() == 'bold'
+        assert not artist.get_usetex()
+        assert artist.get_ha() == 'center'
+
+        artist = draw_region(make_region('Text', visual), fontsize=20,
+                             horizontalalignment='left', style='italic')
+        assert artist.get_fontsize() == 20
+        assert artist.get_fontstyle() == 'italic'
+        assert artist.get_ha() == 'left'

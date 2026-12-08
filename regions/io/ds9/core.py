@@ -1,7 +1,6 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import itertools
 
-from regions._utils.markers import arrow, boxcircle
 from regions.shapes import (CircleAnnulusPixelRegion, CircleAnnulusSkyRegion,
                             CirclePixelRegion, CircleSkyRegion,
                             EllipseAnnulusPixelRegion, EllipseAnnulusSkyRegion,
@@ -99,16 +98,6 @@ ds9_shape_templates = {'circle': ('circle',
                                 '{start},{end}'),
                        'point': ('point', '{center}'),
                        'text': ('text', '{center}')}
-
-
-# mapping from ds9 point symbols to matplotlib marker symbols
-ds9_valid_symbols = {'circle': 'o',
-                     'box': 's',
-                     'diamond': 'D',
-                     'x': 'x',
-                     'cross': '+',
-                     'arrow': arrow,
-                     'boxcircle': boxcircle}
 
 
 class DS9ParserError(Exception):

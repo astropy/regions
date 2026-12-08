@@ -4,15 +4,82 @@ This module provides classes to handle region metadata.
 """
 import re
 from copy import deepcopy
+from types import MappingProxyType
 
-from regions._utils.markers import boxcircle
+from regions._utils.markers import boxcircle, ds9_valid_symbols
 
 __all__ = ['RegionMeta', 'RegionVisual']
 
+# The matplotlib keywords that set a color.
+_MPL_COLOR_KEYS = ('color', 'edgecolor', 'facecolor', 'markeredgecolor',
+                   'markerfacecolor')
 
-def _to_mpl_color(color):
+# The visual keys that each matplotlib artist supports, paired with the
+# matplotlib keyword that they set. If several keys set the same
+# keyword, the last one takes precedence.
+_MPL_KEYMAPS = MappingProxyType({
+    'Text': (('color', 'color'),
+             ('font', 'fontfamily'),
+             ('fontname', 'fontname'),
+             ('fontsize', 'fontsize'),
+             ('fontstyle', 'fontstyle'),
+             ('fontweight', 'fontweight'),
+             ('usetex', 'usetex'),
+             ('textangle', 'rotation'),
+             ('rotation', 'rotation')),
+    'Line2D': (('color', 'color'),
+               ('linestyle', 'linestyle'),
+               ('linewidth', 'linewidth'),
+               ('dashes', 'dashes'),
+               ('marker', 'marker'),
+               ('markersize', 'markersize'),
+               ('markeredgewidth', 'markeredgewidth')),
+    'Patch': (('color', 'edgecolor'),
+              ('color', 'facecolor'),
+              ('edgecolor', 'edgecolor'),
+              ('facecolor', 'facecolor'),
+              ('fill', 'fill'),
+              ('linestyle', 'linestyle'),
+              ('linewidth', 'linewidth')),
+    'point': (('color', 'color'),
+              ('edgecolor', 'markeredgecolor'),
+              ('facecolor', 'markerfacecolor'),
+              ('fill', 'fillstyle'),
+              ('symbol', 'marker'),
+              ('marker', 'marker'),
+              ('symsize', 'markersize'),
+              ('markersize', 'markersize'),
+              ('linewidth', 'markeredgewidth'),
+              ('symthick', 'markeredgewidth'),
+              ('markeredgewidth', 'markeredgewidth')),
+})
+
+
+def _to_bool(value):
     """
-    Convert a CRTF or DS9 hex color to a matplotlib color.
+    Convert a value to a `bool`.
+
+    The CRTF reader stores booleans as strings. The strings ``'false'``
+    and ``'0'`` are `False`, in any case.
+
+    Parameters
+    ----------
+    value : object
+        The value.
+
+    Returns
+    -------
+    result : bool
+        The boolean value.
+    """
+    if isinstance(value, str):
+        return value.strip().lower() not in ('false', '0', '')
+    return bool(value)
+
+
+def _to_mpl_color(color, *, ds9_green=False):
+    """
+    Convert a CRTF or DS9 color to a matplotlib color.
 
     CRTF hex colors have no leading "#". DS9 hex colors can have three
     or four digits per channel, which are truncated to two digits. Any
@@ -23,6 +90,10 @@ def _to_mpl_color(color):
     color : object
         The color.
 
+    ds9_green : bool, optional
+        Whether to convert the color name green to the DS9 green, which
+        is brighter than the matplotlib green.
+
     Returns
     -------
     result : object
@@ -30,6 +101,9 @@ def _to_mpl_color(color):
     """
     if not isinstance(color, str):
         return color
+    if ds9_green and color.lower() == 'green':
+        # X11/mpl green is #008000, ds9 uses #00ff00
+        return '#00ff00'
     if re.fullmatch('[0-9a-fA-F]{6}', color):
         return f'#{color}'
     if re.fullmatch('#([0-9a-fA-F]{9}|[0-9a-fA-F]{12})', color):
@@ -46,8 +120,9 @@ class Meta(dict):
 
     Only the keys in ``valid_keys`` are allowed. The keys in
     ``key_mapping`` are aliases that are stored as the valid key they
-    map to. If both an alias and its valid key are input, the valid
-    key takes precedence.
+    map to. An alias can be used to get, set, or delete an item, but
+    it is not in the stored keys. If a mapping has both an alias and
+    its valid key, the valid key takes precedence.
 
     Parameters
     ----------
@@ -60,7 +135,7 @@ class Meta(dict):
     """
 
     valid_keys = ()
-    key_mapping = {}
+    key_mapping = MappingProxyType({})
 
     def __init__(self, seq=None, **kwargs):
         super().__init__()
@@ -99,20 +174,6 @@ class Meta(dict):
 
     def __contains__(self, key):
         return super().__contains__(self._map_key(key))
-
-    def __or__(self, other):
-        if not isinstance(other, dict):
-            return NotImplemented
-        new = type(self)(self)
-        new.update(other)
-        return new
-
-    def __ror__(self, other):
-        if not isinstance(other, dict):
-            return NotImplemented
-        new = type(self)(other)
-        new.update(self)
-        return new
 
     def __ior__(self, other):
         self.update(other)
@@ -171,16 +232,17 @@ class Meta(dict):
             be input.
 
         **kwargs
-            Additional keyword arguments to update the metadata.
+            Additional keyword arguments to update the metadata. They
+            take precedence over the positional argument.
         """
-        other = dict(*args, **kwargs)
         new = {}
-        for key, value in other.items():
-            valid_key = self._validate_key(key)
-            if valid_key != key and valid_key in other:
-                # The valid key takes precedence over its alias.
-                continue
-            new[valid_key] = value
+        for other in (dict(*args), kwargs):
+            for key, value in other.items():
+                valid_key = self._validate_key(key)
+                if valid_key != key and valid_key in other:
+                    # The valid key takes precedence over its alias.
+                    continue
+                new[valid_key] = value
         super().update(new)
 
     def setdefault(self, key, value=None):
@@ -200,9 +262,7 @@ class Meta(dict):
         result : object
             The value for the key.
         """
-        if key not in self:
-            self[key] = value
-        return self[key]
+        return super().setdefault(self._validate_key(key), value)
 
     def copy(self):
         """
@@ -215,7 +275,9 @@ class RegionMeta(Meta):
     """
     A dictionary subclass that holds the meta attributes of the region.
 
-    Only the keys in ``valid_keys`` are allowed.
+    Only the keys in ``valid_keys`` are allowed. Like a `dict`, it is
+    initialized with an optional mapping or iterable of key and value
+    pairs, and optional keyword arguments.
     """
 
     valid_keys = ('background', 'comment', 'component', 'composite', 'corr',
@@ -232,7 +294,9 @@ class RegionVisual(Meta):
 
     Only the keys in ``valid_keys`` are allowed. The ``'point'`` and
     ``'width'`` keys are aliases that are stored as ``'symbol'`` and
-    ``'linewidth'``, respectively.
+    ``'linewidth'``, respectively. Like a `dict`, it is initialized
+    with an optional mapping or iterable of key and value pairs, and
+    optional keyword arguments.
     """
 
     valid_keys = ('color', 'dash', 'dashlist', 'fill', 'font',
@@ -243,44 +307,8 @@ class RegionVisual(Meta):
                   'default_style', 'dashes', 'markeredgewidth', 'rotation',
                   'facecolor', 'edgecolor')
 
-    key_mapping = {'point': 'symbol', 'width': 'linewidth'}
-
-    # The visual keys that each matplotlib artist supports, mapped to
-    # the matplotlib keyword. If several keys map to the same keyword,
-    # the last one takes precedence.
-    _mpl_keymaps = {
-        'Text': {'color': 'color',
-                 'font': 'family',
-                 'fontname': 'fontname',
-                 'fontsize': 'size',
-                 'fontstyle': 'style',
-                 'fontweight': 'weight',
-                 'usetex': 'usetex',
-                 'textangle': 'rotation',
-                 'rotation': 'rotation'},
-        'Line2D': {'color': 'color',
-                   'linestyle': 'linestyle',
-                   'linewidth': 'linewidth',
-                   'dashes': 'dashes',
-                   'marker': 'marker',
-                   'markersize': 'markersize',
-                   'markeredgewidth': 'markeredgewidth'},
-        'Patch': {'color': 'edgecolor',
-                  'edgecolor': 'edgecolor',
-                  'facecolor': 'facecolor',
-                  'fill': 'fill',
-                  'linestyle': 'linestyle',
-                  'linewidth': 'linewidth'},
-        'point': {'color': 'markeredgecolor',
-                  'fill': 'fillstyle',
-                  'symbol': 'marker',
-                  'marker': 'marker',
-                  'symsize': 'markersize',
-                  'markersize': 'markersize',
-                  'linewidth': 'markeredgewidth',
-                  'symthick': 'markeredgewidth',
-                  'markeredgewidth': 'markeredgewidth'},
-    }
+    key_mapping = MappingProxyType({'point': 'symbol',
+                                    'width': 'linewidth'})
 
     def _define_default_mpl_kwargs(self, artist):
         """
@@ -289,8 +317,9 @@ class RegionVisual(Meta):
         The kwargs depend on the value of the ``'default_style'`` key,
         which is set to ``'ds9'`` when reading DS9 region files. If
         this key is not set or is set to ``'mpl'`` or `None`, then
-        the matplotlib defaults are used, with the exception that fill
-        is turned off for the ``'Patch'`` and ``'point'`` artists.
+        the matplotlib defaults are used, with two exceptions. Fill is
+        turned off for the ``'Patch'`` and ``'point'`` artists, and the
+        ``'point'`` artist has a circle marker.
 
         Parameters
         ----------
@@ -311,25 +340,26 @@ class RegionVisual(Meta):
 
         kwargs = {}
         if default_style == 'ds9':
-            kwargs['color'] = '#00ff00'  # green
+            green = '#00ff00'
+            if artist == 'Patch':
+                kwargs['edgecolor'] = green
+                kwargs['facecolor'] = green
+            else:
+                kwargs['color'] = green
+
             if artist == 'Text':
-                kwargs['ha'] = 'center'  # text horizontal alignment
-                kwargs['va'] = 'center'  # text vertical alignment
+                kwargs['horizontalalignment'] = 'center'
+                kwargs['verticalalignment'] = 'center'
             elif artist == 'point':  # Line2D with marker only
                 kwargs['marker'] = boxcircle
                 kwargs['markersize'] = 11
-                kwargs['markeredgecolor'] = kwargs.pop('color')
-                kwargs['fillstyle'] = 'none'
-            elif artist == 'Patch':
-                kwargs['edgecolor'] = kwargs.pop('color')
-                kwargs['fill'] = False
-
-        elif artist == 'Patch':
-            # The only change from the matplotlib defaults is no fill.
-            kwargs['fill'] = False
         elif artist == 'point':  # Line2D with marker only
-            kwargs['fillstyle'] = 'none'
             kwargs['marker'] = 'o'
+
+        if artist == 'Patch':
+            kwargs['fill'] = False
+        elif artist == 'point':
+            kwargs['fillstyle'] = 'none'
 
         return kwargs
 
@@ -338,8 +368,9 @@ class RegionVisual(Meta):
         Convert the visual metadata to a dictionary of matplotlib
         keyword arguments for the given artist.
 
-        The keys that the artist does not support are ignored. CRTF
-        and DS9 hex colors are converted to matplotlib hex colors.
+        The keys that the artist does not support and the keys with a
+        value of `None` are ignored. The values that the CRTF and DS9
+        readers store are converted to values that matplotlib accepts.
 
         Parameters
         ----------
@@ -353,39 +384,80 @@ class RegionVisual(Meta):
             A dictionary of matplotlib keyword arguments.
         """
         kwargs = {}
-        for key, mpl_key in self._mpl_keymaps[artist].items():
-            if key in self:
+        for key, mpl_key in _MPL_KEYMAPS[artist]:
+            if self.get(key) is not None:
                 kwargs[mpl_key] = self[key]
 
-        for key in ('color', 'edgecolor', 'facecolor', 'markeredgecolor'):
+        ds9_green = self.get('default_style') == 'ds9'
+        for key in _MPL_COLOR_KEYS:
             if key in kwargs:
-                kwargs[key] = _to_mpl_color(kwargs[key])
+                kwargs[key] = _to_mpl_color(kwargs[key], ds9_green=ds9_green)
 
+        for key in ('fill', 'usetex'):
+            if key in kwargs:
+                kwargs[key] = _to_bool(kwargs[key])
         if 'fillstyle' in kwargs:
-            kwargs['fillstyle'] = 'full' if kwargs['fillstyle'] else 'none'
+            filled = _to_bool(kwargs['fillstyle'])
+            kwargs['fillstyle'] = 'full' if filled else 'none'
 
-        style = kwargs.get('style')
-        if style == 'roman':  # DS9 name for normal
-            kwargs['style'] = 'normal'
-        elif style in ('bold', 'bold-italic'):  # CRTF font styles
-            kwargs['style'] = 'italic' if 'italic' in style else 'normal'
-            kwargs.setdefault('weight', 'bold')
+        marker = kwargs.get('marker')
+        if isinstance(marker, str):  # DS9 point symbol name
+            kwargs['marker'] = ds9_valid_symbols.get(marker, marker)
 
-        if self.get('default_style') == 'ds9':
-            for key, val in kwargs.items():
-                if isinstance(val, str) and val.lower() == 'green':
-                    # X11/mpl green is #008000, ds9 uses #00ff00
-                    kwargs[key] = '#00ff00'
+        fontsize = kwargs.get('fontsize')
+        if isinstance(fontsize, str):  # CRTF font size in points
+            kwargs['fontsize'] = fontsize.removesuffix('pt')
+
+        fontstyle = kwargs.get('fontstyle')
+        if isinstance(fontstyle, str):
+            fontstyle = fontstyle.lower()
+            if fontstyle == 'roman':  # DS9 name for normal
+                fontstyle = 'normal'
+            elif fontstyle in ('bold', 'bold-italic'):  # CRTF font styles
+                fontstyle = 'italic' if 'italic' in fontstyle else 'normal'
+                kwargs.setdefault('fontweight', 'bold')
+            kwargs['fontstyle'] = fontstyle
 
         return kwargs
 
-    def define_mpl_kwargs(self, artist):
+    @staticmethod
+    def _normalize_mpl_kwargs(artist, kwargs):
+        """
+        Replace the matplotlib keyword aliases with the full names.
+
+        Parameters
+        ----------
+        artist : {'Text', 'Line2D', 'Patch', 'point'}
+            The matplotlib artist type.
+
+        kwargs : dict
+            The matplotlib keyword arguments, which can include aliases
+            such as ``lw`` for ``linewidth``.
+
+        Returns
+        -------
+        result : dict
+            A dictionary of matplotlib keyword arguments.
+        """
+        from matplotlib import cbook
+        from matplotlib.lines import Line2D
+        from matplotlib.patches import Patch
+        from matplotlib.text import Text
+
+        artist_classes = {'Text': Text, 'Line2D': Line2D, 'Patch': Patch,
+                          'point': Line2D}
+        return cbook.normalize_kwargs(kwargs, artist_classes[artist])
+
+    def define_mpl_kwargs(self, artist, *, kwargs=None):
         """
         Define a dictionary of matplotlib keywords for the input
         ``artist`` from the region's ``visual`` properties.
 
-        The visual keys are translated to matplotlib keywords. The
-        keys that the artist does not support are ignored.
+        The visual keys are translated to matplotlib keywords, which
+        are returned with their full names (e.g., ``linewidth`` and
+        not ``lw``). The keys that the artist does not support and the
+        keys with a value of `None` are ignored. CRTF and DS9 hex
+        colors are converted to matplotlib hex colors.
 
         Parameters
         ----------
@@ -393,16 +465,35 @@ class RegionVisual(Meta):
             The matplotlib artist type. 'point' is a special case for
             Line2D with a marker only.
 
+        kwargs : dict, optional
+            Matplotlib keyword arguments that override the visual
+            properties. A ``color`` keyword overrides all of the color
+            properties.
+
         Returns
         -------
         result : dict
             A dictionary of matplotlib keyword arguments.
+
+        Raises
+        ------
+        ValueError
+            If ``artist`` is not supported or if the
+            ``'default_style'`` key is not ``'mpl'``, ``'ds9'``, or
+            `None`.
         """
-        if artist not in self._mpl_keymaps:
+        if artist not in _MPL_KEYMAPS:
             msg = f'artist "{artist}" is not supported'
             raise ValueError(msg)
 
-        kwargs = self._define_default_mpl_kwargs(artist)
-        kwargs.update(self._to_mpl_kwargs(artist))
+        mpl_kwargs = self._define_default_mpl_kwargs(artist)
+        mpl_kwargs.update(self._to_mpl_kwargs(artist))
 
-        return kwargs
+        if kwargs:
+            kwargs = self._normalize_mpl_kwargs(artist, kwargs)
+            if 'color' in kwargs:
+                for key in _MPL_COLOR_KEYS:
+                    mpl_kwargs.pop(key, None)
+            mpl_kwargs.update(kwargs)
+
+        return mpl_kwargs

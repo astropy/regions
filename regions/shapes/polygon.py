@@ -220,8 +220,8 @@ class PolygonPixelRegion(PixelRegion):
         xy = np.vstack([self.vertices.x - origin[0],
                         self.vertices.y - origin[1]]).transpose()
 
-        mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist)
-        mpl_kwargs.update(kwargs)
+        mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
+                                                   kwargs=kwargs)
 
         return Polygon(xy=xy, **mpl_kwargs)
 

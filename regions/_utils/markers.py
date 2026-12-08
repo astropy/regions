@@ -1,7 +1,6 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 """
-This module provides the matplotlib markers for the DS9 point symbols
-that have no matplotlib equivalent.
+This module provides the matplotlib markers for the DS9 point symbols.
 """
 from regions._utils.optional_deps import HAS_MATPLOTLIB
 
@@ -33,3 +32,13 @@ else:
 
     arrow_verts = [[-1, 0], [0, 0], [-1, 1], [0, 0], [0, 1]]
     arrow = mpath.Path(arrow_verts, codes=None)
+
+
+# mapping from ds9 point symbols to matplotlib marker symbols
+ds9_valid_symbols = {'circle': 'o',
+                     'box': 's',
+                     'diamond': 'D',
+                     'x': 'x',
+                     'cross': '+',
+                     'arrow': arrow,
+                     'boxcircle': boxcircle}

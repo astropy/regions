@@ -385,6 +385,34 @@ def test_point_boxcircle():
     assert regions[2].as_artist().get_markeredgecolor() == '#00ff00'
 
 
+@pytest.mark.parametrize(('symbol', 'expected'), [
+    ('diamond', 'point=diamond'),
+    ('boxcircle', 'point=boxcircle'),
+    ('+', 'point=cross'),
+    ('s', 'point=box'),
+])
+def test_serialize_point_symbol(symbol, expected):
+    """
+    Test that a point symbol set with the ``symbol`` or ``point`` visual
+    key is written.
+    """
+    region = PointPixelRegion(PixCoord(2, 2), visual={'point': symbol})
+    assert expected in region.serialize(format='ds9').split()
+
+
+def test_serialize_copied_marker():
+    """
+    Test that the boxcircle and arrow markers are written for a copied
+    region.
+    """
+    region_str = ('image\n'
+                  'point(3.00000000,3.00000000) # point=boxcircle\n'
+                  'point(3.00000000,3.00000000) # point=arrow\n')
+    regions = Regions.parse(region_str, format='ds9')
+    regions = Regions([region.copy() for region in regions])
+    assert regions.serialize(format='ds9').endswith(region_str)
+
+
 @pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
 @pytest.mark.parametrize(('color', 'expected'), [
     ('#800', (136 / 255, 0, 0, 1)),

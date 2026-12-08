@@ -217,8 +217,8 @@ class EllipsePixelRegion(PixelRegion):
         # matplotlib expects rotation in degrees (counterclockwise)
         angle = self.angle.to_value(u.deg)
 
-        mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist)
-        mpl_kwargs.update(kwargs)
+        mpl_kwargs = self.visual.define_mpl_kwargs(self._mpl_artist,
+                                                   kwargs=kwargs)
 
         return Ellipse(xy=xy, width=width, height=height, angle=angle,
                        **mpl_kwargs)

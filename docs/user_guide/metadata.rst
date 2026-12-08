@@ -191,11 +191,15 @@ used to visualize regions, especially used by plotting libraries such as
 
 When a region is plotted, the visual keys are translated to
 `Matplotlib`_ keywords. The keys that the matplotlib artist for the
-region does not support are ignored.
+region does not support and the keys with a value of `None` are ignored.
+Keywords input to the ``plot`` or ``as_artist`` methods override the
+visual keys.
 
 The valid keys in the `~regions.RegionVisual` class are:
 
-* ``color``: CRTF, DS9 (Region, symbol and text color)
+* ``color``: CRTF, DS9 (Region, symbol and text color). It sets both
+  the edge and the fill color, unless ``edgecolor`` or ``facecolor`` is
+  set.
 
   - Possible values: any color recognized by `Matplotlib`_, including
     hex values. CRTF hex values without a leading ``#`` and DS9 hex
@@ -272,7 +276,10 @@ The valid keys in the `~regions.RegionVisual` class are:
   described). The ``point`` key is an alias that is stored as
   ``symbol``.
 
-  - Ex: visual['symbol'] = 'point marker'
+  - Possible values: a DS9 point symbol name (``'circle'``, ``'box'``,
+    ``'diamond'``, ``'cross'``, ``'x'``, ``'arrow'``, or
+    ``'boxcircle'``) or a `Matplotlib`_ marker
+  - Ex: visual['symbol'] = 'diamond'
 
 * ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
   converts it to ``rotation`` for text regions.)

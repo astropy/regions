@@ -39,8 +39,7 @@ Bug Fixes
   ``pop`` methods. [#737]
 
 - Fixed ``RegionMeta`` and ``RegionVisual`` not validating keys set
-  with the ``|=`` operator. The ``|`` operator now returns an object
-  of the same class instead of a ``dict``. [#737]
+  with the ``|=`` operator. [#737]
 
 - Fixed ``RegionMeta`` and ``RegionVisual`` not accepting a mapping
   that is not a ``dict`` as the initial value. [#737]
@@ -52,6 +51,31 @@ Bug Fixes
 - Fixed plotting of regions with a CRTF hex color, which has no
   leading ``#``, or a DS9 hex color with three or four digits per
   channel. [#737]
+
+- Fixed plotting of regions read from CRTF files, where the ``visual``
+  values are strings. For example, ``usetex=false`` turned on TeX
+  rendering and ``fontsize=11pt`` raised an error. [#737]
+
+- Fixed matplotlib keywords input to the ``plot`` and ``as_artist``
+  methods conflicting with the ``visual`` attributes of the region.
+  Keyword aliases such as ``lw`` and ``fontsize`` now override the
+  ``visual`` attributes, and a ``color`` keyword overrides all of the
+  ``visual`` colors. [#737]
+
+- Fixed the ``color`` key in ``visual`` not setting the fill color of
+  filled regions, and the ``edgecolor`` and ``facecolor`` keys being
+  ignored for point regions. [#737]
+
+- Fixed DS9 point symbol names, such as ``'diamond'``, set with the
+  ``symbol`` or ``point`` key in ``visual`` not being plotted or written
+  to DS9 files. [#737]
+
+- Fixed the DS9 writer dropping the ``boxcircle`` and ``arrow`` point
+  symbols of a copied region, such as one returned by ``to_pixel`` or
+  ``to_sky``. [#737]
+
+- Fixed plotting of regions with a ``visual`` value of ``None``, which
+  is now treated as not set. [#737]
 
 API Changes
 ^^^^^^^^^^^
@@ -69,7 +93,15 @@ API Changes
   [#737]
 
 - The ``RegionMeta`` and ``RegionVisual`` ``valid_keys`` attributes are
-  now tuples instead of lists. [#737]
+  now tuples instead of lists, and the ``key_mapping`` attributes are
+  read-only mappings. [#737]
+
+- ``RegionVisual.define_mpl_kwargs`` now returns the matplotlib keywords
+  with their full names, such as ``fontsize`` and
+  ``horizontalalignment`` instead of ``size`` and ``ha``. For point
+  regions it returns ``color`` instead of ``markeredgecolor``. It also
+  has a new ``kwargs`` keyword for keywords that override the ``visual``
+  attributes. [#737]
 
 
 0.13 (2026-10-16)
