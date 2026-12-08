@@ -34,14 +34,15 @@ def _write_crtf(regions, filename, coordsys='fk5', fmt='.6f', radunit='deg',
 
     coordsys : str, optional
         An Astropy coordinate system that overrides the coordinate
-        frames of all regions.
+        frames of all sky regions. Pixel regions are always written in
+        image coordinates with ``pix`` units.
 
     fmt : str, optional
         A python string format defining the output precision. Default is
         '.6f', which is accurate to 0.0036 arcseconds.
 
     radunit : str, optional
-        The unit of the radius.
+        The unit of the radius for sky regions.
 
     overwrite : bool, optional
         If True, overwrite the output file if it exists. Raises an
