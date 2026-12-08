@@ -5,7 +5,7 @@ import warnings
 import numpy as np
 from astropy.utils.exceptions import AstropyUserWarning
 
-from regions._utils.markers import ds9_valid_symbols
+from regions._utils.markers import ds9_valid_symbols, parse_ds9_symbol
 from regions.io.ds9.core import DS9ParserError
 
 __all__ = []
@@ -101,13 +101,12 @@ def _translate_ds9_to_visual(shape, visual_meta):
     # "point=symbol [size]"; size is optional, symbol is not
     point = meta.pop('point', None)
     if point is not None:
-        point_ = point.split()
-        if len(point_) == 1:
-            ds9_marker = point_[0]
-        elif len(point_) == 2:
-            ds9_marker, meta['markersize'] = point_
-        else:
+        symbol = parse_ds9_symbol(point)
+        if symbol is None:
             raise ValueError(f'invalid point data "{point}"')
+        ds9_marker, markersize = symbol
+        if markersize is not None:
+            meta['markersize'] = markersize
         meta['marker'] = ds9_valid_symbols[ds9_marker]
 
     font = meta.pop('font', None)
@@ -259,20 +258,23 @@ def _translate_metadata_to_ds9(region, shape):
 
     marker = meta.pop('marker', None)
     symbol = meta.pop('symbol', None)
+    markersize = meta.pop('markersize', None)
     symsize = meta.pop('symsize', None)
     if marker is None:
         marker = symbol
+    if (isinstance(marker, str)
+            and (ds9_point := parse_ds9_symbol(marker)) is not None):
+        marker, size = ds9_point
+        if symsize is None:
+            symsize = size
+    if markersize is None:
+        markersize = symsize
+    if marker is None and markersize is not None and shape == 'point':
+        # DS9 draws a point region without a symbol as a boxcircle.
+        marker = 'boxcircle'
     if marker is not None:
-        if isinstance(marker, str):
-            # A DS9 point symbol is a name that a size can follow.
-            marker, _, size = marker.partition(' ')
-            if symsize is None and size:
-                symsize = size
         ds9_symbol = _get_ds9_symbol(marker)
         if ds9_symbol is not None:
-            markersize = meta.pop('markersize', None)
-            if markersize is None:
-                markersize = symsize
             msize = ''
             if markersize is not None:
                 msize = f' {markersize}'

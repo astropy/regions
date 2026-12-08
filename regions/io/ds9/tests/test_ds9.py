@@ -4,6 +4,7 @@ Tests for the ds9 subpackage.
 """
 
 import os
+import re
 import warnings
 
 import astropy.units as u
@@ -409,6 +410,9 @@ def test_serialize_point_symbol(symbol, expected):
     ({'symbol': '+', 'symthick': 3}, ['point=cross', 'width=3']),
     ({'symbol': '+', 'symthick': 3, 'markeredgewidth': 2},
      ['point=cross', 'width=2']),
+    ({'symbol': 'diamond  11'}, ['point=diamond 11']),
+    ({'symsize': 12}, ['point=boxcircle 12']),
+    ({'markersize': 5, 'symsize': 12}, ['point=boxcircle 5']),
 ])
 def test_serialize_point_symbol_size(visual, expected):
     """
@@ -417,18 +421,20 @@ def test_serialize_point_symbol_size(visual, expected):
     region = PointPixelRegion(PixCoord(2, 2), visual=visual)
     result = region.serialize(format='ds9')
     for item in expected:
-        assert item in result
+        assert re.search(rf'(?<!\S){item}(?!\S)', result)
 
 
-def test_serialize_symthick_only_for_point():
-    region = CirclePixelRegion(PixCoord(2, 2), 3,
-                               visual={'linewidth': 2, 'symthick': 1})
+def test_serialize_point_keys_only_for_point():
+    visual = {'linewidth': 2, 'symthick': 1, 'symsize': 12}
+    region = CirclePixelRegion(PixCoord(2, 2), 3, visual=visual)
     result = region.serialize(format='ds9')
-    assert 'width=2' in result
+    assert re.search(r'(?<!\S)width=2(?!\S)', result)
+    assert 'point=' not in result
 
 
-def test_serialize_point_symbol_invalid():
-    region = PointPixelRegion(PixCoord(2, 2), visual={'symbol': '*'})
+@pytest.mark.parametrize('symbol', ['*', 'diamond 11 12'])
+def test_serialize_point_symbol_invalid(symbol):
+    region = PointPixelRegion(PixCoord(2, 2), visual={'symbol': symbol})
     match = 'Unable to serialize marker'
     with pytest.warns(AstropyUserWarning, match=match):
         result = region.serialize(format='ds9')

@@ -24,91 +24,76 @@ Bug Fixes
   sky regions, which wrapped uninitialized longitudes while
   concatenating the boundary edges. [#730]
 
+- Fixed ``RegionMeta`` and ``RegionVisual`` key handling. The
+  ``RegionVisual`` key aliases are now recognized by the ``in``
+  operator, ``del``, and the ``get`` and ``pop`` methods, the
+  ``setdefault`` method no longer overwrites an existing value when
+  called with an alias, and the ``KeyError`` for a missing alias names
+  the alias. Keys set with the ``|=`` operator are now validated, and
+  a mapping that is not a ``dict`` is now accepted as the initial
+  value. [#738]
+
 - Fixed plotting of regions whose ``visual`` attributes include keys
   that the matplotlib artist does not support, such as the ``symbol``,
-  ``symsize``, and ``symthick`` keys set when reading CRTF files. The
-  ``RegionVisual.define_mpl_kwargs`` method now translates the
-  ``symbol``, ``symthick``, and ``fill`` keys and the CRTF and DS9
-  ``fontstyle`` values, and ignores the unsupported keys. [#737]
+  ``symsize``, and ``symthick`` keys set when reading CRTF files.
+  These keys are now translated to matplotlib keywords or ignored, and
+  ``visual`` values of ``None`` are treated as not set. [#738]
 
-- Fixed the ``RegionVisual`` ``setdefault`` method overwriting an
-  existing value when called with a key alias. [#737]
-
-- Fixed the ``RegionVisual`` key aliases not being recognized by the
-  ``in`` operator, ``del``, and the ``get`` and ``pop`` methods. [#737]
-
-- Fixed ``RegionMeta`` and ``RegionVisual`` not validating keys set
-  with the ``|=`` operator. [#737]
-
-- Fixed ``RegionMeta`` and ``RegionVisual`` not accepting a mapping
-  that is not a ``dict`` as the initial value. [#737]
-
-- Fixed an error when plotting a region with the ``'ds9'`` default
-  style and an array ``visual`` value. The DS9 green color is now
-  matched case-insensitively. [#737]
-
-- Fixed plotting of regions with a CRTF hex color, which has no
-  leading ``#``, or a DS9 hex color with three or four digits per
-  channel. [#737]
-
-- Fixed plotting of regions read from CRTF files, where the ``visual``
-  values are strings. For example, ``usetex=false`` turned on TeX
-  rendering and ``fontsize=11pt`` raised an error. [#737]
-
-- Fixed matplotlib keywords input to the ``plot`` and ``as_artist``
-  methods conflicting with the ``visual`` attributes of the region.
-  Keyword aliases such as ``lw`` and ``fontsize`` now override the
-  ``visual`` attributes, a ``color`` keyword overrides all of the
-  ``visual`` colors, and a ``linestyle`` keyword overrides the
-  ``dashes`` key. [#737]
+- Fixed plotting of the ``visual`` values that the CRTF and DS9
+  readers store, including string values such as ``usetex=false`` and
+  ``fontsize=11pt``, the CRTF and DS9 ``fontstyle`` values, CRTF hex
+  colors without a leading ``#``, and DS9 hex colors with three or four
+  digits per channel. With the ``'ds9'`` default style, the DS9 green
+  color is now matched case-insensitively, and an array ``visual``
+  value no longer raises an error. [#738]
 
 - Fixed the ``color`` key in ``visual`` not setting the fill color of
   filled regions, and the ``edgecolor`` and ``facecolor`` keys raising
   an error when plotting point regions. A filled region read from a DS9
   file without a color is now filled with the DS9 default green
-  instead of the matplotlib default color. [#737]
+  instead of the matplotlib default color. [#738]
+
+- Fixed matplotlib keywords input to the ``plot`` and ``as_artist``
+  methods not always overriding the ``visual`` attributes of the
+  region. Keywords now override the ``visual`` attributes whether they
+  use the full matplotlib name, such as ``linewidth``, or an alias,
+  such as ``lw``. A ``color`` keyword overrides all of the ``visual``
+  colors, a ``linestyle`` keyword overrides the ``dashes`` key, a
+  ``fontproperties`` keyword overrides the font keys, and a color
+  keyword with a value of ``None`` is ignored. [#738]
 
 - Fixed DS9 point symbol names, such as ``'diamond'``, set with the
   ``symbol`` or ``point`` key in ``visual`` not being plotted or written
   to DS9 files. The DS9 writer now also writes the ``symsize`` and
-  ``symthick`` keys of point regions, and it warns if the ``symbol`` has
-  no DS9 equivalent. [#737]
-
-- Fixed the DS9 writer dropping the ``boxcircle`` and ``arrow`` point
-  symbols of a copied region, such as one returned by ``to_pixel`` or
-  ``to_sky``. [#737]
-
-- Fixed plotting of regions with a ``visual`` value of ``None``, which
-  is now treated as not set when plotting. [#737]
-
-- Fixed the ``KeyError`` for a missing ``RegionVisual`` key alias
-  naming the key that the alias maps to instead of the alias. [#737]
+  ``symthick`` keys of point regions, keeps the ``boxcircle`` and
+  ``arrow`` symbols of a copied region, and warns if the symbol has no
+  DS9 equivalent. [#738]
 
 API Changes
 ^^^^^^^^^^^
 
-- The ``Meta`` base class of ``RegionMeta`` and ``RegionVisual`` is no
-  longer part of the public API. [#737]
+- The ``Meta`` base class of ``RegionMeta`` and ``RegionVisual`` is
+  deprecated. [#738]
 
 - The ``RegionMeta`` and ``RegionVisual`` ``update`` method no longer
   changes the object if any of the input keys are invalid, and it
   raises a ``TypeError`` instead of a ``ValueError`` if more than one
-  positional argument is input. [#737]
+  positional argument is input. [#738]
 
 - ``RegionVisual.define_mpl_kwargs`` now raises a ``ValueError`` if
   the ``default_style`` key is not ``'mpl'``, ``'ds9'``, or ``None``.
-  [#737]
+  [#738]
 
 - The ``RegionMeta`` and ``RegionVisual`` ``valid_keys`` attributes are
   now tuples instead of lists, and the ``key_mapping`` attributes are
-  read-only mappings. [#737]
+  read-only mappings. [#738]
 
 - ``RegionVisual.define_mpl_kwargs`` now returns the matplotlib keywords
   with their full names, such as ``fontsize`` and
   ``horizontalalignment`` instead of ``size`` and ``ha``. For point
   regions it returns ``color`` instead of ``markeredgecolor``. It also
   has a new ``overrides`` keyword for matplotlib keywords that override
-  the ``visual`` attributes. [#737]
+  the ``visual`` attributes. [#738]
 
 
 0.13 (2026-10-16)

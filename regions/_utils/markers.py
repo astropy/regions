@@ -42,3 +42,30 @@ ds9_valid_symbols = {'circle': 'o',
                      'cross': '+',
                      'arrow': arrow,
                      'boxcircle': boxcircle}
+
+
+def parse_ds9_symbol(symbol):
+    """
+    Parse a DS9 point symbol into its name and size.
+
+    A DS9 point symbol is a name that a size can follow (e.g.,
+    ``'diamond 11'``).
+
+    Parameters
+    ----------
+    symbol : str
+        The DS9 point symbol.
+
+    Returns
+    -------
+    result : tuple of str or `None`
+        The name and the size of the DS9 point symbol. The size is
+        `None` if it is not input. `None` is returned if the input is
+        not a DS9 point symbol.
+    """
+    parts = symbol.split()
+    if not 1 <= len(parts) <= 2 or parts[0] not in ds9_valid_symbols:
+        return None
+    name = parts[0]
+    size = parts[1] if len(parts) == 2 else None
+    return name, size

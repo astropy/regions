@@ -2,11 +2,13 @@
 """
 Tests for the metadata module.
 """
+import importlib
 import pickle
 from types import MappingProxyType
 
 import numpy as np
 import pytest
+from astropy.utils.exceptions import AstropyDeprecationWarning
 
 from regions._utils.markers import arrow, boxcircle
 from regions._utils.optional_deps import HAS_MATPLOTLIB
@@ -178,6 +180,21 @@ class TestMeta:
         result = pickle.loads(pickle.dumps(meta))
         assert type(result) is cls
         assert result == meta
+
+
+@pytest.mark.parametrize('module_name', ['regions', 'regions.core',
+                                         'regions.core.metadata'])
+def test_meta_deprecated(module_name):
+    module = importlib.import_module(module_name)
+    match = 'The Meta class is deprecated'
+    with pytest.warns(AstropyDeprecationWarning, match=match):
+        meta_cls = module.Meta
+    assert issubclass(RegionMeta, meta_cls)
+    assert issubclass(RegionVisual, meta_cls)
+
+    match = 'has no attribute'
+    with pytest.raises(AttributeError, match=match):
+        _ = module.Invalid
 
 
 class TestKeyAliases:
@@ -380,6 +397,8 @@ class TestDefineMplKwargs:
          {'fontstyle': 'italic', 'fontweight': 'bold'}),
         ('Text', {'fontstyle': 'bold', 'fontweight': 'light'},
          {'fontstyle': 'normal', 'fontweight': 'light'}),
+        ('Text', {'fontstyle': 'itatlic_bold'},
+         {'fontstyle': 'italic', 'fontweight': 'bold'}),
     ])
     def test_translation(self, artist, visual, expected):
         kwargs = RegionVisual(visual).define_mpl_kwargs(artist)
@@ -388,13 +407,15 @@ class TestDefineMplKwargs:
     @pytest.mark.parametrize(('symbol', 'marker'), [
         ('circle', 'o'), ('box', 's'), ('diamond', 'D'), ('x', 'x'),
         ('cross', '+'), ('arrow', arrow), ('boxcircle', boxcircle),
-        ('+', '+'), ('*', '*'), (' ', ' ')])
+        ('+', '+'), ('*', '*'), (' ', ' '),
+        ('diamond 11 12', 'diamond 11 12')])
     def test_ds9_symbol_name(self, symbol, marker):
         kwargs = RegionVisual(point=symbol).define_mpl_kwargs('point')
         assert kwargs == {'marker': marker, 'fillstyle': 'none'}
 
     @pytest.mark.parametrize(('visual', 'markersize'), [
         ({'point': 'diamond 11'}, '11'),
+        ({'point': 'diamond  11'}, '11'),
         ({'point': 'diamond 11', 'symsize': 7}, 7),
         ({'point': 'diamond 11', 'markersize': 5}, 5),
     ])
@@ -501,6 +522,17 @@ class TestArtist:
         ('point', {'color': 'blue'}, {'color': None, 'ms': 3},
          {'color': 'blue', 'marker': 'o', 'markersize': 3,
           'fillstyle': 'none'}),
+        ('Patch', {'color': 'blue'}, {'edgecolor': None, 'fc': None},
+         {'edgecolor': 'blue', 'facecolor': 'blue', 'fill': False}),
+        ('point', {'edgecolor': 'blue'}, {'mec': None},
+         {'markeredgecolor': 'blue', 'marker': 'o', 'fillstyle': 'none'}),
+        ('Text', {'fontname': 'serif', 'fontsize': 10, 'fontweight': 'bold',
+                  'fontstyle': 'italic', 'color': 'red'},
+         {'font': 'monospace'},
+         {'color': 'red', 'fontproperties': 'monospace'}),
+        ('Text', {'fontname': 'serif', 'fontsize': 10},
+         {'fontproperties': 'monospace', 'size': 20},
+         {'fontproperties': 'monospace', 'fontsize': 20}),
     ])
     def test_kwargs_override_visual(self, artist, visual, kwargs, expected):
         visual = RegionVisual(visual)
@@ -586,6 +618,20 @@ class TestArtist:
         assert artist.get_fontsize() == 20
         assert artist.get_fontstyle() == 'italic'
         assert artist.get_ha() == 'left'
+
+    def test_text_fontproperties(self):
+        from matplotlib.font_manager import FontProperties
+
+        visual = {'fontname': 'serif', 'fontsize': 10, 'fontweight': 'bold'}
+        fontprops = FontProperties(family='monospace', size=20)
+        artist = draw_region(make_region('Text', visual),
+                             fontproperties=fontprops)
+        assert artist.get_fontfamily() == ['monospace']
+        assert artist.get_fontsize() == 20
+        assert artist.get_fontweight() == 'normal'
+
+        artist = draw_region(make_region('Text', visual), font='monospace')
+        assert artist.get_fontfamily() == ['monospace']
 
     @pytest.mark.parametrize('region', [
         CirclePixelRegion(PixCoord(5, 5), 2),

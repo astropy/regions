@@ -3,16 +3,29 @@
 This module provides classes to handle region metadata.
 """
 import re
+import warnings
 from copy import deepcopy
 from types import MappingProxyType
 
-from regions._utils.markers import boxcircle, ds9_valid_symbols
+from astropy.utils.exceptions import AstropyDeprecationWarning
+
+from regions._utils.markers import (boxcircle, ds9_valid_symbols,
+                                    parse_ds9_symbol)
 
 __all__ = ['RegionMeta', 'RegionVisual']
 
 # The matplotlib keywords that set a color.
 _MPL_COLOR_KEYS = ('color', 'edgecolor', 'facecolor', 'markeredgecolor',
                    'markerfacecolor')
+
+# The matplotlib text keywords that a fontproperties keyword sets.
+_MPL_FONT_KEYS = ('fontfamily', 'fontsize', 'fontstyle', 'fontweight')
+
+# The CRTF bold font styles and the matplotlib font style for each. CASA
+# reads bold italic as "bold-italic" and writes it as "itatlic_bold".
+_CRTF_BOLD_FONTSTYLES = MappingProxyType({'bold': 'normal',
+                                          'bold-italic': 'italic',
+                                          'itatlic_bold': 'italic'})
 
 # The visual keys that each matplotlib artist supports, paired with the
 # matplotlib keyword that they set. If several keys set the same
@@ -116,7 +129,7 @@ def _to_mpl_color(color, *, ds9_green=False):
     return color
 
 
-class Meta(dict):
+class _Meta(dict):
     """
     A base class for region metadata.
 
@@ -153,7 +166,8 @@ class Meta(dict):
 
     def _validate_key(self, key):
         """
-        Return the valid key for an input key, which can be an alias.
+        Validate an input key, which can be an alias, and return its
+        valid key.
 
         A `KeyError` is raised if the key is not valid.
         """
@@ -282,7 +296,7 @@ class Meta(dict):
         return deepcopy(self)
 
 
-class RegionMeta(Meta):
+class RegionMeta(_Meta):
     """
     A dictionary subclass that holds the meta attributes of the region.
 
@@ -298,7 +312,7 @@ class RegionMeta(Meta):
                   'type', 'veltype')
 
 
-class RegionVisual(Meta):
+class RegionVisual(_Meta):
     """
     A dictionary subclass which holds the visual attributes of the
     region.
@@ -412,13 +426,12 @@ class RegionVisual(Meta):
             kwargs['fillstyle'] = 'full' if filled else 'none'
 
         marker = kwargs.get('marker')
-        if isinstance(marker, str):
-            # A DS9 point symbol is a name that a size can follow.
-            name, _, size = marker.partition(' ')
-            if name in ds9_valid_symbols:
-                kwargs['marker'] = ds9_valid_symbols[name]
-                if size:
-                    kwargs.setdefault('markersize', size)
+        if (isinstance(marker, str)
+                and (symbol := parse_ds9_symbol(marker)) is not None):
+            name, size = symbol
+            kwargs['marker'] = ds9_valid_symbols[name]
+            if size is not None:
+                kwargs.setdefault('markersize', size)
 
         fontsize = kwargs.get('fontsize')
         if isinstance(fontsize, str):  # CRTF font size in points
@@ -429,8 +442,8 @@ class RegionVisual(Meta):
             fontstyle = fontstyle.lower()
             if fontstyle == 'roman':  # DS9 name for normal
                 fontstyle = 'normal'
-            elif fontstyle in ('bold', 'bold-italic'):  # CRTF font styles
-                fontstyle = 'italic' if 'italic' in fontstyle else 'normal'
+            elif fontstyle in _CRTF_BOLD_FONTSTYLES:
+                fontstyle = _CRTF_BOLD_FONTSTYLES[fontstyle]
                 kwargs.setdefault('fontweight', 'bold')
             kwargs['fontstyle'] = fontstyle
 
@@ -483,9 +496,11 @@ class RegionVisual(Meta):
 
         overrides : dict, optional
             Matplotlib keyword arguments that override the visual
-            properties. A ``color`` keyword overrides all of the color
-            properties, unless it is `None`. A ``linestyle`` keyword
-            also overrides the ``dashes`` property.
+            properties. The color keywords with a value of `None` are
+            ignored. A ``color`` keyword overrides all of the color
+            properties, a ``linestyle`` keyword also overrides the
+            ``dashes`` property, and a ``fontproperties`` keyword
+            overrides all of the font properties.
 
         Returns
         -------
@@ -508,13 +523,43 @@ class RegionVisual(Meta):
 
         if overrides:
             overrides = self._normalize_mpl_kwargs(artist, overrides)
-            if overrides.get('color') is None:
-                overrides.pop('color', None)
-            else:
+            overrides = {key: value for key, value in overrides.items()
+                         if value is not None or key not in _MPL_COLOR_KEYS}
+            if 'color' in overrides:
                 for key in _MPL_COLOR_KEYS:
                     mpl_kwargs.pop(key, None)
             if 'linestyle' in overrides:
                 mpl_kwargs.pop('dashes', None)
+            if 'fontproperties' in overrides:
+                # Matplotlib applies fontproperties before the other
+                # keywords, so the visual font keywords would win.
+                for key in _MPL_FONT_KEYS:
+                    mpl_kwargs.pop(key, None)
             mpl_kwargs.update(overrides)
 
         return mpl_kwargs
+
+
+def _get_deprecated_meta():
+    """
+    Return the deprecated ``Meta`` class and emit a deprecation warning.
+
+    It is called from a module ``__getattr__`` function, so the warning
+    points to the code that accessed the ``Meta`` attribute.
+
+    Returns
+    -------
+    result : type
+        The base class of `RegionMeta` and `RegionVisual`.
+    """
+    msg = ('The Meta class is deprecated and will be removed in a future '
+           'version.')
+    warnings.warn(msg, AstropyDeprecationWarning, stacklevel=3)
+    return _Meta
+
+
+def __getattr__(name):
+    if name == 'Meta':  # deprecated in 0.14
+        return _get_deprecated_meta()
+    msg = f'module {__name__!r} has no attribute {name!r}'
+    raise AttributeError(msg)
