@@ -28,7 +28,7 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
   - DS9 (All regions may have zero or more tags associated with it,
     which may be used for grouping and searching.)
 
-  - Ex: meta['tag'] = ['{Group 1}', '{Group 2}']}
+  - Ex: meta['tag'] = ['Group 1', 'Group 2']
 
 * ``include``:
 
@@ -120,19 +120,19 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 * ``move``:
 
   - DS9 (The Move property specifies if the user is allowed to move the
-    region via the GUI. )
+    region via the GUI.)
   - Ex: meta['move'] = 1
 
 * ``rotate``:
 
   - DS9 (The Rotate property specifies if the user is allowed to rotate
-    the region via the GUI. )
+    the region via the GUI.)
   - Ex: meta['rotate'] = 1
 
 * ``delete``:
 
   - DS9 (The Delete property specifies if the user is allowed to delete
-    the region via the GUI. )
+    the region via the GUI.)
   - Ex: meta['delete'] = 1
 
 * ``source``:
@@ -155,9 +155,9 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 
 * ``composite``:
 
-  - DS9 (the Composite property groups multiple individual regions together
-    so they behave and can be manipulated as a single combined region.)
-    This property is not currently used by the Regions package.
+  - DS9 (The Composite property groups multiple individual regions
+    together so they behave and can be manipulated as a single combined
+    region. This property is not currently used by regions.)
   - Ex: meta['composite'] = 1
 
 * ``text``:
@@ -230,6 +230,14 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``fontweight``: Weight of the font.
 
 * ``usetex``: Boolean value whether the label uses TeX.
+
+* ``default_style``: The style of the default matplotlib keyword
+  arguments used when plotting the region. The DS9 reader sets it to
+  'ds9', which uses the DS9 default colors and markers. If it is not
+  set or is set to 'mpl', the matplotlib defaults are used, except that
+  regions are not filled.
+
+  - Ex: visual['default_style'] = 'ds9'
 
 * ``labelcolor``: Color of the label.
 

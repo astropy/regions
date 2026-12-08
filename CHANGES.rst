@@ -4,7 +4,7 @@
 General
 ^^^^^^^
 
-- Add missing metadata definitions to the documentation. [#726]
+- Add missing metadata definitions to the documentation. [#726, #735]
 
 New Features
 ^^^^^^^^^^^^
