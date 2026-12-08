@@ -17,6 +17,11 @@ Region also optionally depends on other packages for some features:
 
 * `Matplotlib <https://matplotlib.org/>`_ 3.10 or later
 
+* `asdf <https://asdf.readthedocs.io/>`_ 4.4 or later: Required to
+  serialize `~regions.PixCoord` objects to the `Advanced Scientific Data
+  Format (ASDF) <https://www.asdf-format.org/projects/asdf/en/latest/>`_
+  format.
+
 
 Installing the latest released version
 ======================================

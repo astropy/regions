@@ -125,6 +125,7 @@ astropy_header = true
 # list in sync with the dependencies and the "all" extra above.
 astropy_header_packages = [
     'regions',
+    'asdf',
     'astropy',
     'matplotlib',
     'numpy',

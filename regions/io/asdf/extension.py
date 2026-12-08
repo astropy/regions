@@ -17,15 +17,15 @@ __all__ = [
 ]
 
 
-REGIONS_CONVERTERS = [
+REGIONS_CONVERTERS = (
     pixel_coords.PixCoordConverter(),
-]
+)
 
 # The order here is important. asdf will prefer to use extensions
 # that occur earlier in the list.
-REGIONS_MANIFEST_URIS = [
+REGIONS_MANIFEST_URIS = (
     'asdf://astropy.org/regions/manifests/regions-1.0.0',
-]
+)
 
 
 def get_extensions():

@@ -1,42 +1,39 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
-import importlib
 import re
 import textwrap
 
 import asdf
 import pytest
 import yaml
-from asdf import get_config, treeutil
 from asdf import schema as asdf_schema
+from asdf import treeutil
+from asdf.exceptions import ValidationError
+from asdf.testing.helpers import yaml_to_asdf
 
-from ..extension import REGIONS_MANIFEST_URIS
+from regions.io.asdf.tests.helpers import (ignore_datatype_warning,
+                                           load_resource, manifest_tags,
+                                           schema_paths)
+
+# The asdf schema validator records the nodes it has already validated
+# in a single context shared by all threads, so concurrent validation
+# can skip checks or report spurious errors. See
+# https://github.com/asdf-format/asdf/issues/2154.
+pytestmark = pytest.mark.thread_unsafe(
+    reason='asdf schema validation is not thread-safe')
 
 # Matches the top-level YAML tag that opens a schema example.
 EXAMPLE_TAG_PATTERN = re.compile(r'!<([^>]+)>')
-
-
-def collect_schema_files():
-    from regions.io import asdf as rasdf
-    resource_dir = importlib.resources.files(rasdf) / 'resources' / 'schemas'
-    schemas = resource_dir.glob('*.yaml')
-    return schemas
 
 
 def test_schemas_load():
     """
     Test that all schemas can be loaded.
     """
-    schema_files = collect_schema_files()
+    schema_files = schema_paths()
+    assert schema_files
     for fsch in schema_files:
         sch = asdf_schema.load_schema(fsch)
         asdf_schema.check_schema(sch)
-
-
-def _load_resource(uri):
-    """
-    Load a YAML resource registered with ASDF.
-    """
-    return yaml.safe_load(get_config().resource_manager[uri])
 
 
 def _iter_examples(schema):
@@ -56,17 +53,6 @@ def _example_text(example):
     text]`` when an ASDF Standard version is pinned.
     """
     return example[2] if len(example) > 2 else example[-1]
-
-
-def _manifest_tags():
-    """
-    Map each tag URI defined by the regions manifests to its schema.
-    """
-    tags = {}
-    for manifest_uri in REGIONS_MANIFEST_URIS:
-        for tag in _load_resource(manifest_uri)['tags']:
-            tags[tag['tag_uri']] = tag['schema_uri']
-    return tags
 
 
 def _schema_example_tags(schema):
@@ -90,7 +76,7 @@ def _example_tags(manifest_tags):
     """
     examples = []
     for schema_uri in dict.fromkeys(manifest_tags.values()):
-        schema = _load_resource(schema_uri)
+        schema = load_resource(schema_uri)
         examples.extend((schema_uri, index, tag)
                         for index, tag in _schema_example_tags(schema))
     return examples
@@ -127,7 +113,7 @@ type: object
 """
 
 
-MANIFEST_TAGS = _manifest_tags()
+MANIFEST_TAGS = manifest_tags()
 EXAMPLE_TAGS = _example_tags(MANIFEST_TAGS)
 EXAMPLE_IDS = [f'{uri.rsplit("/", 1)[-1]}-example{index}'
                for uri, index, _ in EXAMPLE_TAGS]
@@ -180,20 +166,73 @@ def test_invalid_example_tag_is_detected(schema_uri, example_tag, match):
         _check_example_tag(schema['id'], index, tag)
 
 
+def _validate_yaml(text):
+    """
+    Validate a tagged YAML node against the schema of its tag.
+    """
+    buff = yaml_to_asdf(f'example: {text.strip()}')
+    tagged_tree = asdf.util.load_yaml(buff, tagged=True)
+    asdf_schema.validate(tagged_tree, asdf.AsdfFile(), reading=True)
+
+
+def test_schema_examples_validate():
+    """
+    Test that every schema example validates against its schema.
+
+    The pytest-asdf-plugin schema tests are collected only from the
+    source tree, so they do not run against an installed copy of the
+    package. This test runs in both cases.
+    """
+    for schema_uri in dict.fromkeys(MANIFEST_TAGS.values()):
+        for example in _iter_examples(load_resource(schema_uri)):
+            _validate_yaml(_example_text(example))
+
+
+@pytest.mark.parametrize('node', [
+    '{x: 1, y: 2}',
+    '{x: [1.0, 2.0], y: [3.0, 4.0]}',
+    '{x: 1.0, y: [3.0, 4.0]}',
+    '{x: !core/ndarray-1.1.0 {data: [1, 2], datatype: int64, shape: [2]},'
+    ' y: !core/ndarray-1.1.0 {data: [3, 4], datatype: int64, shape: [2]}}',
+], ids=['integers', 'lists', 'number_and_list', 'integer_arrays'])
+def test_pixcoord_schema_valid(node):
+    """
+    Test that the pixcoord schema accepts numbers, lists of numbers, and
+    arrays of real numbers.
+    """
+    _validate_yaml(f'!<{PIXCOORD_TAG}> {node}')
+
+
+@pytest.mark.parametrize(('node', 'match'), [
+    ('{x: 1.0}', "'y' is a required property"),
+    ('{x: 1.0, y: 2.0, z: 3.0}', 'Additional properties are not allowed'),
+    ('{x: a, y: 2.0}', 'is not valid under any of the given schemas'),
+    ('{x: true, y: 2.0}', 'is not valid under any of the given schemas'),
+    ('{x: [a, b], y: [1.0, 2.0]}',
+     'is not valid under any of the given schemas'),
+    ('{x: !core/ndarray-1.1.0 {data: [a, b]}, y: 2.0}',
+     'is not valid under any of the given schemas'),
+    ('{x: !core/ndarray-1.1.0'
+     ' {data: [1.0, 2.0], datatype: complex128, shape: [2]}, y: 2.0}',
+     'is not valid under any of the given schemas'),
+], ids=['missing_y', 'extra_property', 'string', 'boolean', 'string_list',
+        'string_array', 'complex_array'])
+@ignore_datatype_warning
+def test_pixcoord_schema_invalid(node, match):
+    """
+    Test that the pixcoord schema rejects missing or unknown properties
+    and values that are not real numbers.
+    """
+    with pytest.raises(ValidationError, match=match):
+        _validate_yaml(f'!<{PIXCOORD_TAG}> {node}')
+
+
 def test_manifest_consistent():
     """
     Test that tag_uris in the manifest match the schema_uris.
     """
-    tags_schemas = {}
     mismatch = {}
-    resource_manager = asdf.get_config().resource_manager
-    manifest_uris = [uri for uri in resource_manager if '/manifests/' in uri]
-    reg_manifests = [uri for uri in manifest_uris if 'regions' in uri]
-    for uri in reg_manifests:
-        manifest = asdf_schema.load_schema(uri)
-        for tag in manifest['tags']:
-            tags_schemas[tag['tag_uri']] = tag['schema_uri']
-    for item in tags_schemas.items():
+    for item in MANIFEST_TAGS.items():
         tag, schema_uri = item
         if tag.split('/')[-1] != schema_uri.split('/')[-1]:
             mismatch[tag] = schema_uri
