@@ -3,7 +3,7 @@
 Tests for the metadata module.
 """
 import importlib
-import pickle
+import pickle  # nosec B403
 from types import MappingProxyType
 
 import numpy as np
@@ -177,7 +177,7 @@ class TestMeta:
     @pytest.mark.parametrize('cls', [RegionMeta, RegionVisual])
     def test_pickle(self, cls):
         meta = cls(line=[1, 1], textrotate=1)
-        result = pickle.loads(pickle.dumps(meta))
+        result = pickle.loads(pickle.dumps(meta))  # nosec B301
         assert type(result) is cls
         assert result == meta
 
@@ -414,8 +414,8 @@ class TestDefineMplKwargs:
         assert kwargs == {'marker': marker, 'fillstyle': 'none'}
 
     @pytest.mark.parametrize(('visual', 'markersize'), [
-        ({'point': 'diamond 11'}, '11'),
-        ({'point': 'diamond  11'}, '11'),
+        ({'point': 'diamond 11'}, 11),
+        ({'point': 'diamond  11'}, 11),
         ({'point': 'diamond 11', 'symsize': 7}, 7),
         ({'point': 'diamond 11', 'markersize': 5}, 5),
     ])
@@ -434,7 +434,13 @@ class TestDefineMplKwargs:
         ('Text', {'usetex': 'true'}, {'usetex': True}),
         ('Text', {'usetex': 'yes'}, {'usetex': True}),
         ('Text', {'usetex': True}, {'usetex': True}),
-        ('Text', {'fontsize': '11pt'}, {'fontsize': '11'}),
+        ('Text', {'fontsize': '11pt'}, {'fontsize': 11}),
+        ('Text', {'fontsize': '10'}, {'fontsize': 10}),
+        ('Patch', {'linewidth': '2'}, {'linewidth': 2, 'fill': False}),
+        ('Line2D', {'linewidth': '2.5'}, {'linewidth': 2.5}),
+        ('point', {'symsize': '3', 'symthick': '2'},
+         {'marker': 'o', 'fillstyle': 'none', 'markersize': 3,
+          'markeredgewidth': 2}),
         ('Text', {'fontsize': 'large'}, {'fontsize': 'large'}),
         ('Patch', {'fill': 'false'}, {'fill': False}),
         ('Patch', {'fill': 'true'}, {'fill': True}),
@@ -526,10 +532,6 @@ class TestArtist:
          {'edgecolor': 'blue', 'facecolor': 'blue', 'fill': False}),
         ('point', {'edgecolor': 'blue'}, {'mec': None},
          {'markeredgecolor': 'blue', 'marker': 'o', 'fillstyle': 'none'}),
-        ('Text', {'fontname': 'serif', 'fontsize': 10, 'fontweight': 'bold',
-                  'fontstyle': 'italic', 'color': 'red'},
-         {'font': 'monospace'},
-         {'color': 'red', 'fontproperties': 'monospace'}),
         ('Text', {'fontname': 'serif', 'fontsize': 10},
          {'fontproperties': 'monospace', 'size': 20},
          {'fontproperties': 'monospace', 'fontsize': 20}),

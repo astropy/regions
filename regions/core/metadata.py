@@ -67,6 +67,35 @@ _MPL_KEYMAPS = MappingProxyType({
               ('markeredgewidth', 'markeredgewidth')),
 })
 
+# The matplotlib keywords that set a size or a width.
+_MPL_NUMBER_KEYS = ('fontsize', 'linewidth', 'markeredgewidth', 'markersize')
+
+
+def _to_number(value):
+    """
+    Convert a numeric string to a `float`.
+
+    The CRTF and DS9 readers store sizes and widths as strings. Any
+    other value, including a string that is not a number such as the
+    ``'large'`` font size, is returned unchanged.
+
+    Parameters
+    ----------
+    value : object
+        The value.
+
+    Returns
+    -------
+    result : object
+        The `float` value of a numeric string, or the input value.
+    """
+    if isinstance(value, str):
+        try:
+            return float(value)
+        except ValueError:
+            return value
+    return value
+
 
 def _to_bool(value):
     """
@@ -436,6 +465,11 @@ class RegionVisual(_Meta):
         fontsize = kwargs.get('fontsize')
         if isinstance(fontsize, str):  # CRTF font size in points
             kwargs['fontsize'] = fontsize.removesuffix('pt')
+
+        # Matplotlib 3.10 fails to draw a patch with a string linewidth.
+        for key in _MPL_NUMBER_KEYS:
+            if key in kwargs:
+                kwargs[key] = _to_number(kwargs[key])
 
         fontstyle = kwargs.get('fontstyle')
         if isinstance(fontstyle, str):
