@@ -189,12 +189,22 @@ width, line style, etc. The visual attributes are metadata meant to be
 used to visualize regions, especially used by plotting libraries such as
 `Matplotlib`_ .
 
+When a region is plotted, the visual keys are translated to
+`Matplotlib`_ keywords. The keys that the matplotlib artist for the
+region does not support and the keys with a value of `None` are ignored.
+Keywords input to the ``plot`` or ``as_artist`` methods override the
+visual keys.
+
 The valid keys in the `~regions.RegionVisual` class are:
 
-* ``color``: CRTF, DS9 (Region, symbol and text color)
+* ``color``: CRTF, DS9 (Region, symbol and text color). It sets both
+  the edge and the fill color, unless ``edgecolor`` or ``facecolor`` is
+  set.
 
   - Possible values: any color recognized by `Matplotlib`_, including
-    hex values
+    hex values. CRTF hex values without a leading ``#`` and DS9 hex
+    values with three or four digits per channel are converted when
+    plotting.
   - Default: color=green
   - Ex: visual['color'] = 'blue'
 
@@ -245,7 +255,8 @@ The valid keys in the `~regions.RegionVisual` class are:
 
 * ``labeloff``: Label offset.
 
-* ``linewidth``: Width of the line.
+* ``linewidth``/``width``: Width of the line. The ``width`` key is an
+  alias that is stored as ``linewidth``.
 
 * ``linestyle``: Style of the line.
 
@@ -262,9 +273,13 @@ The valid keys in the `~regions.RegionVisual` class are:
   arrow, '0' indicates no arrow.
 
 * ``symbol``/``point``: CRTF, DS9 (Symbol for which a point region is
-  described)
+  described). The ``point`` key is an alias that is stored as
+  ``symbol``.
 
-  - Ex: visual['symbol'] = 'point marker'
+  - Possible values: a DS9 point symbol name (``'circle'``, ``'box'``,
+    ``'diamond'``, ``'cross'``, ``'x'``, ``'arrow'``, or
+    ``'boxcircle'``), which a size can follow, or a `Matplotlib`_ marker
+  - Ex: visual['symbol'] = 'diamond'
 
 * ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
   converts it to ``rotation`` for text regions.)
@@ -281,8 +296,9 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['rotation'] = 45
 
-* ``facecolor``: Fill color of the region. The DS9 reader sets it from
-  ``color``, and the DS9 writer writes it as ``color``.
+* ``facecolor``: Fill color of the region. It is used only if ``fill``
+  is `True`. The DS9 reader sets it from ``color``, and the DS9 writer
+  writes it as ``color``.
 
   - Ex: visual['facecolor'] = 'red'
 

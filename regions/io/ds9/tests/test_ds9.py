@@ -4,6 +4,7 @@ Tests for the ds9 subpackage.
 """
 
 import os
+import re
 import warnings
 
 import astropy.units as u
@@ -383,6 +384,129 @@ def test_point_boxcircle():
     assert regions[1].as_artist().get_markeredgecolor() == 'blue'
     assert isinstance(regions[2].as_artist().get_marker(), mpath.Path)
     assert regions[2].as_artist().get_markeredgecolor() == '#00ff00'
+
+
+@pytest.mark.parametrize(('symbol', 'expected'), [
+    ('diamond', 'point=diamond'),
+    ('boxcircle', 'point=boxcircle'),
+    ('+', 'point=cross'),
+    ('s', 'point=box'),
+])
+def test_serialize_point_symbol(symbol, expected):
+    """
+    Test that a point symbol set with the ``symbol`` or ``point`` visual
+    key is written.
+    """
+    region = PointPixelRegion(PixCoord(2, 2), visual={'point': symbol})
+    assert expected in region.serialize(format='ds9').split()
+
+
+@pytest.mark.parametrize(('visual', 'expected'), [
+    ({'symbol': 'diamond', 'symsize': 12}, ['point=diamond 12']),
+    ({'symbol': 'diamond', 'symsize': 12, 'markersize': 5},
+     ['point=diamond 5']),
+    ({'point': 'diamond 11'}, ['point=diamond 11']),
+    ({'point': 'diamond 11', 'symsize': 12}, ['point=diamond 12']),
+    ({'symbol': '+', 'symthick': 3}, ['point=cross', 'width=3']),
+    ({'symbol': '+', 'symthick': 3, 'markeredgewidth': 2},
+     ['point=cross', 'width=2']),
+    ({'symbol': 'diamond  11'}, ['point=diamond 11']),
+    ({'symsize': 12}, ['point=boxcircle 12']),
+    ({'markersize': 5, 'symsize': 12}, ['point=boxcircle 5']),
+])
+def test_serialize_point_symbol_size(visual, expected):
+    """
+    Test that the size and thickness of a point symbol are written.
+    """
+    region = PointPixelRegion(PixCoord(2, 2), visual=visual)
+    result = region.serialize(format='ds9')
+    for item in expected:
+        assert re.search(rf'(?<!\S){item}(?!\S)', result)
+
+
+def test_serialize_point_keys_only_for_point():
+    visual = {'linewidth': 2, 'symthick': 1, 'symsize': 12}
+    region = CirclePixelRegion(PixCoord(2, 2), 3, visual=visual)
+    result = region.serialize(format='ds9')
+    assert re.search(r'(?<!\S)width=2(?!\S)', result)
+    assert 'point=' not in result
+
+
+@pytest.mark.parametrize('symbol', ['*', 'diamond 11 12'])
+def test_serialize_point_symbol_invalid(symbol):
+    region = PointPixelRegion(PixCoord(2, 2), visual={'symbol': symbol})
+    match = 'Unable to serialize marker'
+    with pytest.warns(AstropyUserWarning, match=match):
+        result = region.serialize(format='ds9')
+    assert 'point=' not in result
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+def test_artist_keywords_override_visual():
+    """
+    Test that keywords input to ``as_artist`` override the visual
+    attributes of regions read from a DS9 file.
+    """
+    region_str = ('image\n'
+                  'circle(101.0,101.0,3.0) # color=blue width=2 fill=1\n'
+                  'point(101.0,101.0) # color=blue point=diamond 11\n'
+                  'text(101.0,101.0) # text={Text} '
+                  'font="times 14 bold italic"\n'
+                  'line(1,1,4,4) # color=blue dash=1')
+    circle, point, text, line = Regions.parse(region_str, format='ds9')
+
+    artist = circle.as_artist(color='red', lw=4)
+    assert artist.get_edgecolor() == (1, 0, 0, 1)
+    assert artist.get_facecolor() == (1, 0, 0, 1)
+    assert artist.get_linewidth() == 4
+
+    artist = point.as_artist(color='red', ms=3)
+    assert artist.get_markeredgecolor() == 'red'
+    assert artist.get_markersize() == 3
+
+    artist = text.as_artist(fontsize=20, ha='left', family='monospace')
+    assert artist.get_fontsize() == 20
+    assert artist.get_ha() == 'left'
+    assert artist.get_fontfamily() == ['monospace']
+    assert artist.get_fontweight() == 'bold'
+
+    artist = line.as_artist(ls=':', c='red')
+    assert artist.get_linestyle() == ':'
+    assert artist.get_color() == 'red'
+
+
+def test_serialize_copied_marker():
+    """
+    Test that the boxcircle and arrow markers are written for a copied
+    region.
+    """
+    region_str = ('image\n'
+                  'point(3.00000000,3.00000000) # point=boxcircle\n'
+                  'point(3.00000000,3.00000000) # point=arrow\n')
+    regions = Regions.parse(region_str, format='ds9')
+    regions = Regions([region.copy() for region in regions])
+    assert regions.serialize(format='ds9').endswith(region_str)
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+@pytest.mark.parametrize(('color', 'expected'), [
+    ('#800', (136 / 255, 0, 0, 1)),
+    ('#880000', (136 / 255, 0, 0, 1)),
+    ('#888800000000', (136 / 255, 0, 0, 1)),
+    ('#0000aaaa0000', (0, 170 / 255, 0, 1)),
+])
+def test_hex_color_artist(color, expected):
+    """
+    Test that DS9 hex colors with 1, 2, or 4 digits per channel can be
+    plotted.
+    """
+    region_str = f'image\ncircle(101.0,101.0,3.0) # color={color}'
+    region = Regions.parse(region_str, format='ds9')[0]
+    assert region.visual['edgecolor'] == color
+    assert_allclose(region.as_artist().get_edgecolor(), expected)
+
+    # The color is written as it was read.
+    assert f'color={color}' in region.serialize(format='ds9')
 
 
 @pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')

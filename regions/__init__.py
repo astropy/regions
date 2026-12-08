@@ -13,3 +13,11 @@ try:
     from .version import version as __version__
 except ImportError:
     __version__ = ''
+
+
+def __getattr__(name):
+    if name == 'Meta':  # deprecated in 0.14
+        from .core.metadata import _get_deprecated_meta
+        return _get_deprecated_meta()
+    msg = f'module {__name__!r} has no attribute {name!r}'
+    raise AttributeError(msg)

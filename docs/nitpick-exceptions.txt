@@ -1,0 +1,2 @@
+# The private base class of RegionMeta and RegionVisual
+py:class regions.core.metadata._Meta

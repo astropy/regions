@@ -10,7 +10,9 @@ import pytest
 from astropy.coordinates import Angle, SkyCoord
 from astropy.tests.helper import assert_quantity_allclose
 from astropy.utils.data import get_pkg_data_filename
+from numpy.testing import assert_allclose
 
+from regions._utils.optional_deps import HAS_MATPLOTLIB
 from regions.core import RegionMeta, Regions
 from regions.io.crtf.core import CRTFRegionParserError
 from regions.io.crtf.read import _CRTFParser
@@ -218,6 +220,19 @@ def test_casa_file_crtf():
     filename = get_pkg_data_filename('data/CRTF_CARTA.crtf')
     regions = Regions.read(filename, format='crtf')
     assert len(regions) == 2
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+def test_hex_color_artist():
+    """
+    Test that a CRTF hex color, which has no leading "#", can be
+    plotted.
+    """
+    region_str = '#CRTFv0\ncircle[[10pix, 10pix], 3pix], color=2ee6d6'
+    region = Regions.parse(region_str, format='crtf')[0]
+    assert region.visual['color'] == '2ee6d6'
+    expected = (46 / 255, 230 / 255, 214 / 255, 1)
+    assert_allclose(region.as_artist().get_edgecolor(), expected)
 
 
 def test_angle_serialization():

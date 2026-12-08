@@ -32,8 +32,8 @@ value of the ``default_style`` keyword in the `~regions.RegionVisual`
 dictionary. This keyword is currently set (to a value of 'ds9') only
 when reading from DS9 region files. If this keyword is not set or set
 to 'mpl' or `None`, then the matplotlib defaults will be used, with the
-exception that fill is turned off for `~matplotlib.patches.Patch` and
-`~matplotlib.lines.Line2D` artists.
+exception that fill is turned off for `~matplotlib.patches.Patch`
+artists and for the markers of point regions.
 
 The :meth:`regions.PixelRegion.plot` method is a convenience method that
 combines these two steps (creating a matplotlib patch artist and adding

@@ -2,9 +2,11 @@
 
 import warnings
 
+import numpy as np
 from astropy.utils.exceptions import AstropyUserWarning
 
-from regions.io.ds9.core import DS9ParserError, ds9_valid_symbols
+from regions._utils.markers import ds9_valid_symbols, parse_ds9_symbol
+from regions.io.ds9.core import DS9ParserError
 
 __all__ = []
 
@@ -99,13 +101,12 @@ def _translate_ds9_to_visual(shape, visual_meta):
     # "point=symbol [size]"; size is optional, symbol is not
     point = meta.pop('point', None)
     if point is not None:
-        point_ = point.split()
-        if len(point_) == 1:
-            ds9_marker = point_[0]
-        elif len(point_) == 2:
-            ds9_marker, meta['markersize'] = point_
-        else:
+        symbol = parse_ds9_symbol(point)
+        if symbol is None:
             raise ValueError(f'invalid point data "{point}"')
+        ds9_marker, markersize = symbol
+        if markersize is not None:
+            meta['markersize'] = markersize
         meta['marker'] = ds9_valid_symbols[ds9_marker]
 
     font = meta.pop('font', None)
@@ -172,6 +173,34 @@ def _translate_ds9_to_visual(shape, visual_meta):
     return meta
 
 
+def _get_ds9_symbol(marker):
+    """
+    Get the name of the DS9 point symbol for a marker.
+
+    Parameters
+    ----------
+    marker : object
+        A DS9 point symbol name or a matplotlib marker.
+
+    Returns
+    -------
+    result : str or `None`
+        The DS9 point symbol name, or `None` if the marker has no DS9
+        point symbol.
+    """
+    # The marker paths are compared by value because a copied region
+    # has a copy of the path.
+    for name, ds9_marker in ds9_valid_symbols.items():
+        if isinstance(marker, str):
+            if marker in (name, ds9_marker):
+                return name
+        elif (isinstance(marker, type(ds9_marker))
+              and np.array_equal(marker.vertices, ds9_marker.vertices)
+              and np.array_equal(marker.codes, ds9_marker.codes)):
+            return name
+    return None
+
+
 def _remove_invalid_keys(region_meta, valid_keys):
     # TODO: instead of new dict, del region_meta in place?
     meta = {}
@@ -221,18 +250,35 @@ def _translate_metadata_to_ds9(region, shape):
 
     # point region marker width
     markeredgewidth = meta.pop('markeredgewidth', None)
+    symthick = meta.pop('symthick', None)
+    if markeredgewidth is None and shape == 'point':
+        markeredgewidth = symthick
     if markeredgewidth is not None:
         meta['width'] = markeredgewidth
 
     marker = meta.pop('marker', None)
+    symbol = meta.pop('symbol', None)
+    markersize = meta.pop('markersize', None)
+    symsize = meta.pop('symsize', None)
+    if marker is None:
+        marker = symbol
+    if (isinstance(marker, str)
+            and (ds9_point := parse_ds9_symbol(marker)) is not None):
+        marker, size = ds9_point
+        if symsize is None:
+            symsize = size
+    if markersize is None:
+        markersize = symsize
+    if marker is None and markersize is not None and shape == 'point':
+        # DS9 draws a point region without a symbol as a boxcircle.
+        marker = 'boxcircle'
     if marker is not None:
-        symbol_map = {y: x for x, y in ds9_valid_symbols.items()}
-        if marker in symbol_map:
-            markersize = meta.pop('markersize', None)
+        ds9_symbol = _get_ds9_symbol(marker)
+        if ds9_symbol is not None:
             msize = ''
             if markersize is not None:
                 msize = f' {markersize}'
-            meta['point'] = f'{symbol_map[marker]}{msize}'
+            meta['point'] = f'{ds9_symbol}{msize}'
         else:
             warnings.warn(f'Unable to serialize marker "{marker}"',
                           AstropyUserWarning)
