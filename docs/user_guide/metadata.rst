@@ -120,19 +120,19 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
 * ``move``:
 
   - DS9 (The Move property specifies if the user is allowed to move the
-    region via the GUI. )
+    region via the GUI.)
   - Ex: meta['move'] = 1
 
 * ``rotate``:
 
   - DS9 (The Rotate property specifies if the user is allowed to rotate
-    the region via the GUI. )
+    the region via the GUI.)
   - Ex: meta['rotate'] = 1
 
 * ``delete``:
 
   - DS9 (The Delete property specifies if the user is allowed to delete
-    the region via the GUI. )
+    the region via the GUI.)
   - Ex: meta['delete'] = 1
 
 * ``source``:
