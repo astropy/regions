@@ -28,7 +28,7 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
   - DS9 (All regions may have zero or more tags associated with it,
     which may be used for grouping and searching.)
 
-  - Ex: meta['tags'] = ['{Group 1}', '{Group 2}']}
+  - Ex: meta['tag'] = ['{Group 1}', '{Group 2}']}
 
 * ``include``:
 
@@ -88,13 +88,28 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
     '0' indicates no arrow.)
   - Ex: meta['line'] = [1, 1]
 
-* ``name``
+* ``name``:
 
-* ``select``
+  - The name of the region.
+  - Ex: meta['name'] = 'Region 1'
 
-* ``highlite``
+* ``select``:
 
-* ``fixed``
+  - DS9 (The select property specifies if the user is allowed to select the
+    region via the GUI.)
+  - Ex: meta['select'] = 1
+
+* ``highlite``:
+
+  - DS9 (The Highlite property specifies if the edit handles become
+    visible when the region is selected in the GUI.)
+  - Ex: meta['highlite'] = 1
+
+* ``fixed``:
+
+  - DS9 (The Fixed in Size property specifies that the region does not
+    change in size as the image magnification factor changes.)
+  - Ex: meta['fixed'] = 1
 
 * ``edit``:
 
@@ -120,9 +135,49 @@ The valid keys in the :class:`~regions.RegionMeta` object are:
     the region via the GUI. )
   - Ex: meta['delete'] = 1
 
-* ``source``
+* ``source``:
 
-* ``background``
+  - DS9 (The Source property flags the region as a source region
+    for analysis (the opposite of background, and the default).)
+  - Ex: meta['source'] = 1
+
+* ``background``:
+
+  - DS9 (The Background property flags the region as a background region
+    for analysis (the opposite of source).)
+  - Ex: meta['background'] = 1
+
+* ``component``:
+
+  - FITS (The component number from the COMPONENT column of a FITS
+    region file. Shapes with the same component number form one region.)
+  - Ex: meta['component'] = 1
+
+* ``composite``:
+
+  - DS9 (the Composite property groups multiple individual regions together
+    so they behave and can be manipulated as a single combined region.)
+    This property is not currently used by the Regions package.
+  - Ex: meta['composite'] = 1
+
+* ``text``:
+
+  - CRTF, DS9 (A text label attached to the region. For DS9, the label
+    is stored here rather than in ``label``. CRTF also uses ``text``
+    for the string of a text region.)
+  - Ex: meta['text'] = "Source A"
+
+* ``textrotate``:
+
+  - DS9 (The Text Rotate property specifies if the text label rotates
+    with the region.)
+  - Ex: meta['textrotate'] = 1
+
+* ``type``:
+
+  - CRTF (Whether the shape is a region (``'reg'``, the default) or an
+    annotation (``'ann'``). Annotations are for display only.)
+  - Ex: meta['type'] = 'ann'
 
 
 Visual Metadata
@@ -146,20 +201,37 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``dash``: Render region using dashed lines using current dashlist
   value.
 
-* ``font``: Name of the font.
+* ``font``: CRTF, DS9 (Controls the typography of text labels.
+  The DS9 reader splits it into ``fontname``, ``fontsize``, ``fontstyle``,
+  and ``fontweight``.
+  CRTF uses ``font`` for the font name.)
 
 * ``dashlist``: Sets dashed line parameters. This does not render the
   region in dashed lines.
 
+* ``dashes``: This is the matplotlib on/off dash sequence in points.
+  The first number is the length of the dash, the second number is
+  the length of the space.
+
 * ``symsize``: Size of the symbol.
 
+  - Ex: visual['symsize'] = 5
+
 * ``symthick``: Thickness of the symbol.
+
+  - Ex: visual['symthick'] = 2
+
+* ``fontname``: Name of the font.
 
 * ``fontsize``: Size of the font.
 
 * ``fontstyle``: Style of the font.
 
+* ``fontweight``: Weight of the font.
+
 * ``usetex``: Boolean value whether the label uses TeX.
+
+* ``labelcolor``: Color of the label.
 
 * ``labelpos``: Position of the label.
 
@@ -168,6 +240,12 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``linewidth``: Width of the line.
 
 * ``linestyle``: Style of the line.
+
+* ``marker``: Marker style.
+
+* ``markersize``: Size of the marker.
+
+* ``markeredgewidth``: Width of the marker edge.
 
 * ``fill``: Boolean value whether the region is filled.
 
@@ -178,4 +256,29 @@ The valid keys in the `~regions.RegionVisual` class are:
 * ``symbol``/``point``: CRTF, DS9 (Symbol for which a point region is
   described)
 
-  - Ex: meta['symbol'] = 'point marker'
+  - Ex: visual['symbol'] = 'point marker'
+
+* ``textangle``: DS9 (Angle of the text in degrees. The DS9 reader
+  converts it to ``rotation`` for text regions.)
+
+  - Ex: visual['textangle'] = 45
+
+* ``textrotate``: DS9 (Whether the text rotates with the region. The
+  DS9 reader applies ``textangle`` only if this is not 0.)
+
+  - Ex: visual['textrotate'] = 1
+
+* ``rotation``: Rotation angle of the text in degrees, for text regions.
+  DS9 ``textangle`` is read into and written from this key.
+
+  - Ex: visual['rotation'] = 45
+
+* ``facecolor``: Fill color of the region. The DS9 reader sets it from
+  ``color``, and the DS9 writer writes it as ``color``.
+
+  - Ex: visual['facecolor'] = 'red'
+
+* ``edgecolor``: Edge color of the region. The DS9 reader sets it from
+  ``color``, and the DS9 writer writes it as ``color``.
+
+  - Ex: visual['edgecolor'] = 'blue'
