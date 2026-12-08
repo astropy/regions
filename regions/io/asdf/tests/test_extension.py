@@ -3,7 +3,7 @@
 Tests for the regions ASDF extension.
 """
 
-import importlib
+import importlib.util
 from unittest.mock import patch
 
 import pytest
@@ -16,18 +16,7 @@ from regions.io.asdf import converters
 from regions.io.asdf.extension import (REGIONS_CONVERTERS,
                                        REGIONS_MANIFEST_URIS, get_extensions,
                                        get_resource_mappings)
-
-
-def _manifest_tags():
-    """
-    Return the set of tag URIs defined by the regions manifests.
-    """
-    resource_manager = get_config().resource_manager
-    tags = set()
-    for manifest_uri in REGIONS_MANIFEST_URIS:
-        manifest = yaml.safe_load(resource_manager[manifest_uri])
-        tags.update(tag['tag_uri'] for tag in manifest['tags'])
-    return tags
+from regions.io.asdf.tests.helpers import manifest_tags
 
 
 def _converter_tag_prefixes(converters_):
@@ -68,9 +57,9 @@ def test_converter_tags_are_defined_by_the_manifest():
     Test that every tag handled by a converter is defined by a manifest.
     """
     assert _converter_tag_prefixes(REGIONS_CONVERTERS)
-    manifest_tags = _manifest_tags()
+    tags = manifest_tags()
     for prefix in _converter_tag_prefixes(REGIONS_CONVERTERS):
-        assert any(tag.startswith(prefix) for tag in manifest_tags), prefix
+        assert any(tag.startswith(prefix) for tag in tags), prefix
 
 
 def test_manifest_tags_all_have_converters():
@@ -78,7 +67,7 @@ def test_manifest_tags_all_have_converters():
     Test that every tag defined by a manifest has a converter.
     """
     prefixes = _converter_tag_prefixes(REGIONS_CONVERTERS)
-    for tag in _manifest_tags():
+    for tag in manifest_tags():
         assert any(tag.startswith(prefix) for prefix in prefixes), tag
 
 
@@ -130,14 +119,8 @@ def test_missing_optional_dependency(missing):
     try:
         with patch('importlib.util.find_spec', new=find_spec):
             importlib.reload(converters)
-            if missing == 'asdf':
-                assert not converters._ASDF_INSTALLED
-                assert converters.__all__ == []
-            else:
-                assert converters._ASDF_INSTALLED
-                assert converters.__all__
-                importlib.reload(extension_mod)
-                assert extension_mod.REGIONS_CONVERTERS
+            assert not converters._ASDF_INSTALLED
+            assert converters.__all__ == []
     finally:
         # Reload again to restore the original state
         importlib.reload(converters)

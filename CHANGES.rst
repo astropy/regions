@@ -10,7 +10,7 @@ New Features
 ^^^^^^^^^^^^
 
 - Add an ASDF extension and implement serialization of
-  ``PixCoord`` objects. [#702]
+  ``PixCoord`` objects. [#702, #736]
 
 Bug Fixes
 ^^^^^^^^^
