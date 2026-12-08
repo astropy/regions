@@ -1,7 +1,7 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import itertools
 
-from regions._utils.optional_deps import HAS_MATPLOTLIB
+from regions._utils.markers import arrow, boxcircle
 from regions.shapes import (CircleAnnulusPixelRegion, CircleAnnulusSkyRegion,
                             CirclePixelRegion, CircleSkyRegion,
                             EllipseAnnulusPixelRegion, EllipseAnnulusSkyRegion,
@@ -99,34 +99,6 @@ ds9_shape_templates = {'circle': ('circle',
                                 '{start},{end}'),
                        'point': ('point', '{center}'),
                        'text': ('text', '{center}')}
-
-
-if not HAS_MATPLOTLIB:
-    boxcircle = '8'  # octagon
-    arrow = '^'  # triangle
-else:
-    import matplotlib.path as mpath
-
-    vertices = [[0., -1.], [0.2652031, -1.],
-                [0.51957987, -0.89463369], [0.70710678, -0.70710678],
-                [0.89463369, -0.51957987], [1., -0.2652031],
-                [1., 0.], [1., 0.2652031], [0.89463369, 0.51957987],
-                [0.70710678, 0.70710678], [0.51957987, 0.89463369],
-                [0.2652031, 1.], [0., 1.], [-0.2652031, 1.],
-                [-0.51957987, 0.89463369], [-0.70710678, 0.70710678],
-                [-0.89463369, 0.51957987], [-1., 0.2652031],
-                [-1., 0.], [-1., -0.2652031],
-                [-0.89463369, -0.51957987],
-                [-0.70710678, -0.70710678],
-                [-0.51957987, -0.89463369], [-0.2652031, -1.],
-                [0., -1.], [0., -1.], [0., -1.], [1., -1.], [1., 1.],
-                [-1., 1.], [-1., -1.], [0., -1.]]
-    codes = [1, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-             4, 4, 4, 4, 4, 4, 4, 79, 1, 2, 2, 2, 2, 79]
-    boxcircle = mpath.Path(vertices, codes)
-
-    arrow_verts = [[-1, 0], [0, 0], [-1, 1], [0, 0], [0, 1]]
-    arrow = mpath.Path(arrow_verts, codes=None)
 
 
 # mapping from ds9 point symbols to matplotlib marker symbols

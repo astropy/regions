@@ -189,12 +189,18 @@ width, line style, etc. The visual attributes are metadata meant to be
 used to visualize regions, especially used by plotting libraries such as
 `Matplotlib`_ .
 
+When a region is plotted, the visual keys are translated to
+`Matplotlib`_ keywords. The keys that the matplotlib artist for the
+region does not support are ignored.
+
 The valid keys in the `~regions.RegionVisual` class are:
 
 * ``color``: CRTF, DS9 (Region, symbol and text color)
 
   - Possible values: any color recognized by `Matplotlib`_, including
-    hex values
+    hex values. CRTF hex values without a leading ``#`` and DS9 hex
+    values with three or four digits per channel are converted when
+    plotting.
   - Default: color=green
   - Ex: visual['color'] = 'blue'
 
@@ -245,7 +251,8 @@ The valid keys in the `~regions.RegionVisual` class are:
 
 * ``labeloff``: Label offset.
 
-* ``linewidth``: Width of the line.
+* ``linewidth``/``width``: Width of the line. The ``width`` key is an
+  alias that is stored as ``linewidth``.
 
 * ``linestyle``: Style of the line.
 
@@ -262,7 +269,8 @@ The valid keys in the `~regions.RegionVisual` class are:
   arrow, '0' indicates no arrow.
 
 * ``symbol``/``point``: CRTF, DS9 (Symbol for which a point region is
-  described)
+  described). The ``point`` key is an alias that is stored as
+  ``symbol``.
 
   - Ex: visual['symbol'] = 'point marker'
 
@@ -281,8 +289,9 @@ The valid keys in the `~regions.RegionVisual` class are:
 
   - Ex: visual['rotation'] = 45
 
-* ``facecolor``: Fill color of the region. The DS9 reader sets it from
-  ``color``, and the DS9 writer writes it as ``color``.
+* ``facecolor``: Fill color of the region. It is used only if ``fill``
+  is `True`. The DS9 reader sets it from ``color``, and the DS9 writer
+  writes it as ``color``.
 
   - Ex: visual['facecolor'] = 'red'
 
@@ -290,3 +299,10 @@ The valid keys in the `~regions.RegionVisual` class are:
   ``color``, and the DS9 writer writes it as ``color``.
 
   - Ex: visual['edgecolor'] = 'blue'
+
+* ``default_style``: The default plotting style. If set to ``'ds9'``,
+  the DS9 plotting defaults are used. If not set or set to ``'mpl'`` or
+  `None`, the `Matplotlib`_ defaults are used, with the exception that
+  fill is turned off. The DS9 reader sets it to ``'ds9'``.
+
+  - Ex: visual['default_style'] = 'ds9'

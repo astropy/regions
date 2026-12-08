@@ -386,6 +386,27 @@ def test_point_boxcircle():
 
 
 @pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
+@pytest.mark.parametrize(('color', 'expected'), [
+    ('#800', (136 / 255, 0, 0, 1)),
+    ('#880000', (136 / 255, 0, 0, 1)),
+    ('#888800000000', (136 / 255, 0, 0, 1)),
+    ('#0000aaaa0000', (0, 170 / 255, 0, 1)),
+])
+def test_hex_color_artist(color, expected):
+    """
+    Test that DS9 hex colors with 1, 2, or 4 digits per channel can be
+    plotted.
+    """
+    region_str = f'image\ncircle(101.0,101.0,3.0) # color={color}'
+    region = Regions.parse(region_str, format='ds9')[0]
+    assert region.visual['edgecolor'] == color
+    assert_allclose(region.as_artist().get_edgecolor(), expected)
+
+    # The color is written as it was read.
+    assert f'color={color}' in region.serialize(format='ds9')
+
+
+@pytest.mark.skipif(not HAS_MATPLOTLIB, reason='matplotlib is required')
 def test_compound_color():
     region_str = ('# Region file format: DS9 astropy/regions\n'
                   'image\n'

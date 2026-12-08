@@ -24,8 +24,52 @@ Bug Fixes
   sky regions, which wrapped uninitialized longitudes while
   concatenating the boundary edges. [#730]
 
+- Fixed plotting of regions whose ``visual`` attributes include keys
+  that the matplotlib artist does not support, such as the ``symbol``,
+  ``symsize``, and ``symthick`` keys set when reading CRTF files. The
+  ``RegionVisual.define_mpl_kwargs`` method now translates the
+  ``symbol``, ``symthick``, and ``fill`` keys and the CRTF and DS9
+  ``fontstyle`` values, and ignores the unsupported keys. [#737]
+
+- Fixed the ``RegionMeta`` and ``RegionVisual`` ``setdefault`` method
+  overwriting an existing value when called with a key alias. [#737]
+
+- Fixed the ``RegionMeta`` and ``RegionVisual`` key aliases not being
+  recognized by the ``in`` operator, ``del``, and the ``get`` and
+  ``pop`` methods. [#737]
+
+- Fixed ``RegionMeta`` and ``RegionVisual`` not validating keys set
+  with the ``|=`` operator. The ``|`` operator now returns an object
+  of the same class instead of a ``dict``. [#737]
+
+- Fixed ``RegionMeta`` and ``RegionVisual`` not accepting a mapping
+  that is not a ``dict`` as the initial value. [#737]
+
+- Fixed an error when plotting a region with the ``'ds9'`` default
+  style and an array ``visual`` value. The DS9 green color is now
+  matched case-insensitively. [#737]
+
+- Fixed plotting of regions with a CRTF hex color, which has no
+  leading ``#``, or a DS9 hex color with three or four digits per
+  channel. [#737]
+
 API Changes
 ^^^^^^^^^^^
+
+- The ``Meta`` base class of ``RegionMeta`` and ``RegionVisual`` is no
+  longer part of the public API. [#737]
+
+- The ``RegionMeta`` and ``RegionVisual`` ``update`` method no longer
+  changes the object if any of the input keys are invalid, and it
+  raises a ``TypeError`` instead of a ``ValueError`` if more than one
+  positional argument is input. [#737]
+
+- ``RegionVisual.define_mpl_kwargs`` now raises a ``ValueError`` if
+  the ``default_style`` key is not ``'mpl'``, ``'ds9'``, or ``None``.
+  [#737]
+
+- The ``RegionMeta`` and ``RegionVisual`` ``valid_keys`` attributes are
+  now tuples instead of lists. [#737]
 
 
 0.13 (2026-10-16)
