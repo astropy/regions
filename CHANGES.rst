@@ -12,6 +12,9 @@ New Features
 - Add an ASDF extension and implement serialization of
   ``PixCoord`` objects. [#702, #736]
 
+- Add ASDF serialization of circular and elliptical regions, and
+  ``RegionMeta`` and ``RegionVisual`` objects. [#723]
+
 Bug Fixes
 ^^^^^^^^^
 
@@ -134,6 +137,8 @@ New Features
   scale is computed in closed form, and the elliptical and rectangular
   annuli convert both of their shapes with one WCS evaluation in each
   direction. [#707]
+
+- Add serialization of regions to ASDF files. [#702]
 
 Bug Fixes
 ^^^^^^^^^

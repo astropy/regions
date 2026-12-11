@@ -1,0 +1,34 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/circle_pixel_region-1.0.0'
+title: Circle Region in different coordinates
+description: |
+  ASDF schema for serializing CirclePixelRegion.
+
+examples:
+  - - A 'CirclePixelRegion' object with center at (1.0, 2.0) pixels
+      and radius of 3.0 pixels.
+    - |
+      !<tag:astropy.org:regions/circle_pixel_region-1.0.0>
+        center: !<tag:astropy.org:regions/pixcoord-1.0.0> {x: 1.0, y: 2.0}
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        radius: 3.0
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  center:
+    title: Center of the circle region.
+    tag: 'tag:astropy.org:regions/pixcoord-1.0.0'
+  radius:
+    title: Radius of the circle region.
+    type: number
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [center, radius]
+additionalProperties: false
+...
