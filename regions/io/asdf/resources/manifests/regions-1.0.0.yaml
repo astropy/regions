@@ -10,6 +10,18 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/pixcoord-1.0.0
     title: PixCoord schema
     description: Pixel coordinates for regions.
+  - tag_uri: tag:astropy.org:regions/circle_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_pixel_region-1.0.0
+    title: Circle Region in pixel coordinates
+    description: Circle regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/circle_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_sky_region-1.0.0
+    title: Circle Region in sky coordinates
+    description: Circle regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/circle_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_spherical_sky_region-1.0.0
+    title: Circle Region in spherical coordinates
+    description: Circle regions in spherical coordinates.
   - tag_uri: tag:astropy.org:regions/meta-1.0.0
     schema_uri: asdf://astropy.org/regions/schemas/meta-1.0.0
     title: Metadata for regions

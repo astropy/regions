@@ -1,8 +1,11 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from astropy import units as u
+from astropy.coordinates import SkyCoord
 
 from regions.core import PixCoord
+from regions.shapes.circle import (CirclePixelRegion, CircleSkyRegion,
+                                   CircleSphericalSkyRegion)
 
 
 def pixcoord():
@@ -33,6 +36,23 @@ def pixcoord_array_2d():
 
 def pixcoord_array_empty():
     return PixCoord(np.array([]), np.array([]))
+
+
+def circle_pixel_region():
+    return CirclePixelRegion(PixCoord(1, 2), 3,
+                             meta=meta(), visual=visual_meta())
+
+
+def circle_sky_region():
+    center = SkyCoord(ra=1 * u.deg, dec=2 * u.deg, frame='icrs')
+    return CircleSkyRegion(center, 3 * u.arcsec,
+                           meta=meta(), visual=visual_meta())
+
+
+def circle_spherical_sky_region():
+    center = SkyCoord(ra=1 * u.deg, dec=2 * u.deg, frame='icrs')
+    return CircleSphericalSkyRegion(center, 3 * u.arcsec,
+                                    meta=meta(), visual=visual_meta())
 
 
 def meta():
@@ -69,3 +89,9 @@ def visual_meta():
         'fill': 1,
     }
     return RegionVisual(**visual_meta)
+
+
+def ds9_dashed_region():
+    from regions import Regions
+    region_str = 'image\ncircle(10,10,3) # fill=1 dash=1 dashlist=4 2'
+    return Regions.parse(region_str, format='ds9')[0]

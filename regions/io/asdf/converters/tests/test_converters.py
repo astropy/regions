@@ -28,8 +28,12 @@ pytestmark = pytest.mark.thread_unsafe(
                                      examples.pixcoord_array_float32,
                                      examples.pixcoord_array_2d,
                                      examples.pixcoord_array_empty,
+                                     examples.circle_pixel_region,
+                                     examples.circle_sky_region,
+                                     examples.circle_spherical_sky_region,
                                      examples.meta,
-                                     examples.visual_meta],
+                                     examples.visual_meta,
+                                     examples.ds9_dashed_region],
                          ids=lambda example: example.__name__)
 def test_region_converter(tmp_path, example):
     """

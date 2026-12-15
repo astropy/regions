@@ -11,10 +11,15 @@ __all__ = []
 
 
 if _ASDF_INSTALLED:
+    from .circle_region import (
+        CirclePixelConverter, CircleSkyConverter, CircleSphericalSkyConverter)
     from .pixel_coords import PixCoordConverter
     from .metadata import RegionMetaConverter, RegionVisualConverter
 
     __all__ = [
+        'CirclePixelConverter',
+        'CircleSkyConverter',
+        'CircleSphericalSkyConverter',
         'PixCoordConverter',
         'RegionMetaConverter',
         'RegionVisualConverter',
