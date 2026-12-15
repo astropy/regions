@@ -33,6 +33,10 @@ pytestmark = pytest.mark.thread_unsafe(
                                      examples.circle_spherical_sky_region,
                                      examples.meta,
                                      examples.visual_meta,
+                                     examples.rectangle_pixel_region,
+                                     examples.rectangle_sky_region,
+                                     examples.ellipse_pixel_region,
+                                     examples.ellipse_sky_region,
                                      examples.ds9_dashed_region],
                          ids=lambda example: example.__name__)
 def test_region_converter(tmp_path, example):

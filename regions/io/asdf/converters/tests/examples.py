@@ -6,6 +6,8 @@ from astropy.coordinates import SkyCoord
 from regions.core import PixCoord
 from regions.shapes.circle import (CirclePixelRegion, CircleSkyRegion,
                                    CircleSphericalSkyRegion)
+from regions.shapes.ellipse import EllipsePixelRegion, EllipseSkyRegion
+from regions.shapes.rectangle import RectanglePixelRegion, RectangleSkyRegion
 
 
 def pixcoord():
@@ -89,6 +91,30 @@ def visual_meta():
         'fill': 1,
     }
     return RegionVisual(**visual_meta)
+
+
+def ellipse_pixel_region():
+    return EllipsePixelRegion(PixCoord(1, 2), 3, 4, angle=23.2 * u.deg)
+
+
+def ellipse_sky_region():
+    center = SkyCoord(ra=1 * u.deg, dec=2 * u.deg, frame='icrs')
+    return EllipseSkyRegion(center, 3 * u.arcsec, 4 * u.arcsec,
+                            angle=30 * u.deg,
+                            meta=meta(), visual=visual_meta())
+
+
+def rectangle_pixel_region():
+    return RectanglePixelRegion(PixCoord(1, 2), 3, 4,
+                                angle=30 * u.deg,
+                                meta={'comment': 'test'},
+                                visual={'color': 'red'})
+
+
+def rectangle_sky_region():
+    center = SkyCoord(ra=1 * u.deg, dec=2 * u.deg, frame='icrs')
+    return RectangleSkyRegion(center, 3 * u.arcsec, 4 * u.arcsec,
+                              meta=meta(), visual=visual_meta())
 
 
 def ds9_dashed_region():

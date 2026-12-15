@@ -12,6 +12,9 @@ New Features
 - Add an ASDF extension and implement serialization of
   ``PixCoord`` objects. [#702, #736]
 
+- Add ASDF serialization of circle, ellipse, and rectangle regions, and
+  ``RegionMeta`` and ``RegionVisual`` objects. [#723]
+
 Bug Fixes
 ^^^^^^^^^
 

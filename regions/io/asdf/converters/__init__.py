@@ -13,6 +13,9 @@ __all__ = []
 if _ASDF_INSTALLED:
     from .circle_region import (
         CirclePixelConverter, CircleSkyConverter, CircleSphericalSkyConverter)
+    from .ellipse_rectangle_region import (
+        EllipsePixelConverter, EllipseSkyConverter,
+        RectanglePixelConverter, RectangleSkyConverter)
     from .pixel_coords import PixCoordConverter
     from .metadata import RegionMetaConverter, RegionVisualConverter
 
@@ -23,4 +26,8 @@ if _ASDF_INSTALLED:
         'PixCoordConverter',
         'RegionMetaConverter',
         'RegionVisualConverter',
+        'EllipsePixelConverter',
+        'EllipseSkyConverter',
+        'RectanglePixelConverter',
+        'RectangleSkyConverter',
     ]
