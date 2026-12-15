@@ -1,5 +1,6 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
+from astropy import units as u
 
 from regions.core import PixCoord
 
@@ -32,3 +33,39 @@ def pixcoord_array_2d():
 
 def pixcoord_array_empty():
     return PixCoord(np.array([]), np.array([]))
+
+
+def meta():
+    from regions.core.metadata import RegionMeta
+    meta = {
+        'background': 1,
+        'comment': 'This is a test',
+        'corr': 'LL',
+        'delete': 1,
+        'edit': 1,
+        'fixed': 1,
+        'frame': 'LSRD',
+        'include': 1,
+        'label': 'Test',
+        'line': [1, 1],
+        'move': 1,
+        'range': [-320 * u.m / u.s, -330 * u.m / u.s],
+        'restfreq': 1.42 * u.GHz,
+        'rotate': 1,
+        'select': 1,
+        'source': 0,
+        'tag': ['{Group 1}', '{Group 2}'],
+        'veltype': 'RADIO',
+    }
+    return RegionMeta(**meta)
+
+
+def visual_meta():
+    from regions.core.metadata import RegionVisual
+    visual_meta = {
+        'color': 'red',
+        'linestyle': '-',
+        'linewidth': 1.0,
+        'fill': 1,
+    }
+    return RegionVisual(**visual_meta)
