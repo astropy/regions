@@ -141,7 +141,8 @@ class PixCoord:
         `np.testing.assert_allclose` with its default tolerance values.
         """
         if isinstance(other, self.__class__):
-            return np.allclose([self.x, self.y], [other.x, other.y])
+            return np.allclose([self.x, self.y], [other.x, other.y],
+                               equal_nan=True)
         return False
 
     def to_sky(self, wcs, origin=_DEFAULT_WCS_ORIGIN, mode=_DEFAULT_WCS_MODE):
