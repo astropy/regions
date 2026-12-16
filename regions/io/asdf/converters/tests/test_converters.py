@@ -66,7 +66,7 @@ def test_pixcoord_converter(tmp_path, example):
 def test_region_converter(tmp_path, example):
     """
     Test that the region and metadata converters can round-trip an
-    object unchanged.
+    object to an equal object.
     """
     region = example()
     filename = tmp_path / 'region.asdf'
