@@ -1,0 +1,48 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/polygon_sky_region-1.0.0'
+title: ASDF schema for PolygonSkyRegion
+description: |
+  ASDF schema for serializing PolygonSkyRegion.
+
+examples:
+  - - A 'PolygonSkyRegion' object with vertices in degrees.
+      (ra, dec) = [(45, 75), (45, 70), (55, 65), (60, 75)]
+    - |
+      !<tag:astropy.org:regions/polygon_sky_region-1.0.0>
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        vertices: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0>
+            unit: !unit/unit-1.0.0 deg
+            value: !core/ndarray-1.1.0
+              source: 1
+              datatype: float64
+              byteorder: little
+              shape: [4]
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            unit: !unit/unit-1.0.0 deg
+            value: !core/ndarray-1.1.0
+              source: 0
+              datatype: float64
+              byteorder: little
+              shape: [4]
+            wrap_angle: !<tag:astropy.org:astropy/coordinates/angle-1.2.0> {datatype: float64,
+              unit: !unit/unit-1.0.0 deg, value: 360.0}
+          representation_type: spherical
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  vertices:
+    title: Vertices of the polygon region.
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [vertices]
+additionalProperties: false
+...

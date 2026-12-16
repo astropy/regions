@@ -1,0 +1,29 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/point_pixel_region-1.0.0'
+title: ASDF schema for PointPixelRegion
+description: |
+  ASDF schema for serializing PointPixelRegion.
+
+examples:
+  - - A 'PointPixelRegion' object at x=45. y=75.
+    - |
+      !<tag:astropy.org:regions/point_pixel_region-1.0.0>
+        center: !<tag:astropy.org:regions/pixcoord-1.0.0> {x: 45.0, y: 75.0}
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  center:
+    title: Vertices of the polygon region.
+    tag: 'tag:astropy.org:regions/pixcoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [center]
+additionalProperties: false
+...

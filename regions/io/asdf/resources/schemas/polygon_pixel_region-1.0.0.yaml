@@ -1,0 +1,40 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/polygon_pixel_region-1.0.0'
+title: ASDF schema for PolygonPixelRegion
+description: |
+  ASDF schema for serializing PolygonPixelRegion.
+
+examples:
+  - - A 'PolygonPixelRegion' object with vertices
+      (x, y) = [(45, 75), (45, 70), (55, 65), (60, 75)]
+    - |
+      !<tag:astropy.org:regions/polygon_pixel_region-1.0.0>
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        vertices: !<tag:astropy.org:regions/pixcoord-1.0.0>
+          x: !core/ndarray-1.1.0
+            source: 0
+            datatype: int64
+            byteorder: little
+            shape: [4]
+          y: !core/ndarray-1.1.0
+            source: 1
+            datatype: int64
+            byteorder: little
+            shape: [4]
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  vertices:
+    title: Vertices of the polygon region.
+    tag: 'tag:astropy.org:regions/pixcoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [vertices]
+additionalProperties: false
+...

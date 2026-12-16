@@ -18,6 +18,8 @@ New Features
 - Add ASDF serialization of ``Regions`` object. Implement the I/O
   interface for ASDF region files. [#740]
 
+- Add ASDF serialization of polygon and point regions. [#746]
+
 Bug Fixes
 ^^^^^^^^^
 
