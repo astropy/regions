@@ -7,7 +7,9 @@ import importlib.resources as importlib_resources
 from asdf.extension import ManifestExtension
 from asdf.resource import DirectoryResourceMapping
 
-from regions.io.asdf.converters import pixel_coords
+from regions.io.asdf.converters import (circle_region,
+                                        ellipse_rectangle_region, metadata,
+                                        pixel_coords)
 
 __all__ = [
     'REGIONS_CONVERTERS',
@@ -19,6 +21,15 @@ __all__ = [
 
 REGIONS_CONVERTERS = (
     pixel_coords.PixCoordConverter(),
+    circle_region.CirclePixelConverter(),
+    circle_region.CircleSkyConverter(),
+    circle_region.CircleSphericalSkyConverter(),
+    ellipse_rectangle_region.EllipsePixelConverter(),
+    ellipse_rectangle_region.EllipseSkyConverter(),
+    ellipse_rectangle_region.RectanglePixelConverter(),
+    ellipse_rectangle_region.RectangleSkyConverter(),
+    metadata.RegionMetaConverter(),
+    metadata.RegionVisualConverter(),
 )
 
 # The order here is important. asdf will prefer to use extensions

@@ -10,4 +10,40 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/pixcoord-1.0.0
     title: PixCoord schema
     description: Pixel coordinates for regions.
+  - tag_uri: tag:astropy.org:regions/circle_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_pixel_region-1.0.0
+    title: Circle Region in pixel coordinates
+    description: Circle regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/circle_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_sky_region-1.0.0
+    title: Circle Region in sky coordinates
+    description: Circle regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/circle_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/circle_spherical_sky_region-1.0.0
+    title: Circle Region in spherical coordinates
+    description: Circle regions in spherical coordinates.
+  - tag_uri: tag:astropy.org:regions/ellipse_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/ellipse_pixel_region-1.0.0
+    title: Ellipse Region in pixel coordinates
+    description: Ellipse regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/ellipse_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/ellipse_sky_region-1.0.0
+    title: Ellipse Region in sky coordinates
+    description: Ellipse regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/meta-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/meta-1.0.0
+    title: Metadata for regions
+    description: Metadata for regions.
+  - tag_uri: tag:astropy.org:regions/rectangle_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/rectangle_pixel_region-1.0.0
+    title: Rectangle Region in pixel coordinates
+    description: Rectangle region in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/rectangle_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/rectangle_sky_region-1.0.0
+    title: Rectangle Region in sky coordinates
+    description: Rectangle region in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/visual-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/visual-1.0.0
+    title: Visual metadata for regions
+    description: Visual metadata for regions.
 ...

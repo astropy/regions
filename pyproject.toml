@@ -36,11 +36,13 @@ Documentation = 'https://astropy-regions.readthedocs.io/en/stable/'
 [project.optional-dependencies]
 all = [
     'asdf>=4.4',
+    'asdf-astropy>=0.10',
     'matplotlib>=3.10',
     'shapely>=2.1',
 ]
 test = [
     'asdf>=4.4',
+    'asdf-astropy>=0.10',
     'gwcs>=0.22',
     'pytest>=9.0',
     'pytest-asdf-plugin>=0.2.0',
