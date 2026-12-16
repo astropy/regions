@@ -3,13 +3,15 @@
 Tests for the I/O interface using ASDF files.
 """
 import os
-import pytest
+
 import asdf
+import pytest
 from astropy.utils.data import get_pkg_data_filename
 
 from regions.core.regions import Region, Regions
 from regions.io.asdf.converters.tests import examples
-from ..import connect
+
+from .. import connect
 
 
 def test_read_write(tmp_path):
