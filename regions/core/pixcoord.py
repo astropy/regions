@@ -139,6 +139,7 @@ class PixCoord:
         Check whether ``other`` is `PixCoord` object and whether their
         abscissa and ordinate values are equal using
         `np.testing.assert_allclose` with its default tolerance values.
+        NaN values in the same position are considered equal.
         """
         if isinstance(other, self.__class__):
             return np.allclose([self.x, self.y], [other.x, other.y],
