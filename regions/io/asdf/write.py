@@ -16,8 +16,8 @@ def _serialize_asdf(regions):
 
     Parameters
     ----------
-    regions : `~regions.core.Region` or `~regions.core.Regions`
-        The region(s) to serialize.
+    regions : list or `~regions.Region`
+        A list of `~regions.Region` objects or a single region.
 
     Returns
     -------
