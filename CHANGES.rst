@@ -88,6 +88,9 @@ Bug Fixes
 API Changes
 ^^^^^^^^^^^
 
+- ``PixCoord`` equality now treats NaN values in the same position as
+  equal. [#723]
+
 - The ``Meta`` base class of ``RegionMeta`` and ``RegionVisual`` is
   deprecated. [#738]
 

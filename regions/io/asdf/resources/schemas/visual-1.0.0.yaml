@@ -78,7 +78,7 @@ properties:
     description: |
       The DS9 reader sets it from color, and the DS9 writer writes it as color.
       Any color recognized by matplotlib.
-      The color may be specified as a named color, hex value, or RGB tuple.
+      The color may be a named color, hex value, or RGB or RGBA tuple.
       Ex: visual['edgecolor'] = 'blue'
   facecolor:
     anyOf:
@@ -93,7 +93,7 @@ properties:
       It is used only if fill is True. The DS9 reader sets it from color,
       and the DS9 writer writes it as color.
       Any color recognized by matplotlib.
-      The color may be specified as a named color, hex value, or RGB tuple.
+      The color may be a named color, hex value, or RGB or RGBA tuple.
       Ex: visual['facecolor'] = 'blue'
   fill:
     anyOf:
@@ -144,11 +144,11 @@ properties:
         items:
           type: number
         minItems: 3
-        maxItems: 3
+        maxItems: 4
     title: Label color for plotting the region.
     description: |
       Any color recognized by matplotlib.
-      The color may be specified as a named color, hex value, or RGB tuple.
+      The color may be a named color, hex value, or RGB or RGBA tuple.
       Ex: visual['labelcolor'] = 'blue'
   labeloff:
     type: array
