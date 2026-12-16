@@ -92,13 +92,16 @@ def test_pixcoord_invalid_read(x, y):
         converter.from_yaml_tree({'x': x, 'y': y}, None, None)
 
 
-@pytest.mark.parametrize('color', ['red', '#48f', '00ff7f', [0.5, 0.5, 0.5]])
-def test_visual_meta_converter(tmp_path, color):
+@pytest.mark.parametrize('key', ['color', 'edgecolor', 'facecolor',
+                                 'labelcolor'])
+@pytest.mark.parametrize('color', ['red', '#48f', '00ff7f', [0.5, 0.5, 0.5],
+                                   [0.5, 0.5, 0.5, 0.5]])
+def test_visual_meta_converter(tmp_path, key, color):
     """
     Test that the RegionVisual converter can round-trip a RegionVisual object.
     """
     meta = examples.visual_meta()
-    meta['color'] = color
+    meta[key] = color
     filename = tmp_path / 'meta.asdf'
     with asdf.AsdfFile() as af:
         af['meta'] = meta
