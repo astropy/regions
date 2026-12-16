@@ -149,7 +149,7 @@ class Regions:
             >>> reg1 = Regions.read('regions.reg', format='ds9')
             >>> reg2 = Regions.read('regions.crtf', format='crtf')
             >>> reg3 = Regions.read('regions.fits', format='fits')
-            >>> reg4 = Regions.read('regions.fits', format='asdf')
+            >>> reg4 = Regions.read('regions.asdf', format='asdf')
 
         A list of the available formats for `~regions.Regions` is
         available using::
