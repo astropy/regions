@@ -85,6 +85,15 @@ Bug Fixes
   ``regions.circle`` or ``regions.fits``) are no longer exposed as
   attributes of the top-level ``regions`` namespace. [#739]
 
+- Fixed several bugs in reading and writing FITS region files. Excluded
+  ellipses were written with twice their size, and excluded rectangles
+  and annuli were written with shape names that could not be read back
+  in. Ellipse annulus axes are now read and written as semi-axis lengths
+  in the FITS order (inner axes, then outer axes). Polygons with fewer
+  vertices than others in the same file no longer gain extra vertices at
+  the origin. The ``include`` metadata is no longer lost when reading
+  files with a ``COMPONENT`` column. [#TBD]
+
 API Changes
 ^^^^^^^^^^^
 

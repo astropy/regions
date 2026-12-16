@@ -109,9 +109,6 @@ def _serialize_region_fits(region):
     # translate region class to FITS shape name
     shape = region_clsname.lower().replace('pixelregion', '')
 
-    if region.meta.get('include', None) == 0:
-        shape = f'!{shape}'
-
     region_map = {'circleannulus': 'annulus',
                   'ellipseannulus': 'elliptannulus',
                   'rectangle': 'rotbox'}
@@ -127,11 +124,16 @@ def _serialize_region_fits(region):
         elif param == 'angle':
             rotang = value
         else:
-            # ellipse region is defined by full axis lengths, but
+            # ellipse regions are defined by full axis lengths, but
             # FITS regions file uses semi-axis lengths
-            if shape == 'ellipse':
+            if shape in ('ellipse', 'elliptannulus'):
                 value /= 2.0
             shape_params.append(value)
+
+    if shape == 'elliptannulus':
+        # FITS order is the inner axes followed by the outer axes
+        inner_width, outer_width, inner_height, outer_height = shape_params
+        shape_params = [inner_width, inner_height, outer_width, outer_height]
 
     if not shape_params:
         shape_params = 0
@@ -140,9 +142,28 @@ def _serialize_region_fits(region):
 
     component = region.meta.get('component', None)
 
+    # must come after all comparisons with the shape name
+    if region.meta.get('include', None) == 0:
+        shape = f'!{shape}'
+
     return _RegionData(shape, np.atleast_1d(x), np.atleast_1d(y),
                        np.atleast_1d(shape_params), np.atleast_1d(rotang),
                        component)
+
+
+def _pad_polygons(region_data):
+    """
+    Pad the polygon vertices to the size of the X and Y columns.
+
+    The FITS convention is that a repeated first vertex marks the end of
+    the polygon. Padding with zeros would add vertices at the origin.
+    """
+    size = max(regdata.x.size for regdata in region_data)
+    for regdata in region_data:
+        if regdata.shape.lstrip('!') == 'polygon':
+            pad_width = size - regdata.x.size
+            regdata.x = np.append(regdata.x, [regdata.x[0]] * pad_width)
+            regdata.y = np.append(regdata.y, [regdata.y[0]] * pad_width)
 
 
 def _make_column(arrays):
@@ -185,6 +206,8 @@ def _define_components(region_data):
 
 
 def _make_table(region_data):
+    _pad_polygons(region_data)
+
     tbl = QTable()
     attrs = ('shape', 'x', 'y', 'r', 'rotang')
 

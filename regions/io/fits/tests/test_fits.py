@@ -16,8 +16,11 @@ from numpy.testing import assert_equal
 
 from regions.core import PixCoord, RegionMeta, Regions
 from regions.io.fits.core import FITSParserError
-from regions.shapes import (CirclePixelRegion, CircleSkyRegion,
-                            LinePixelRegion, RectangleAnnulusPixelRegion,
+from regions.shapes import (CircleAnnulusPixelRegion, CirclePixelRegion,
+                            CircleSkyRegion, EllipseAnnulusPixelRegion,
+                            EllipsePixelRegion, LinePixelRegion,
+                            PointPixelRegion, PolygonPixelRegion,
+                            RectangleAnnulusPixelRegion, RectanglePixelRegion,
                             TextPixelRegion)
 from regions.tests.helpers import assert_region_allclose
 
@@ -155,3 +158,49 @@ def test_components():
     tbl4 = regions.serialize(format='fits')
     assert 'COMPONENT' in tbl4.colnames
     assert_equal(tbl4['COMPONENT'], [1, 2, 5, 4])
+
+
+@pytest.mark.parametrize('meta', [{}, {'include': 0},
+                                  {'include': 0, 'component': 3}])
+def test_roundtrip_shapes(tmp_path, meta):
+    center = PixCoord(50, 40)
+    angle = 30 * u.deg
+    regions = Regions([
+        PointPixelRegion(center),
+        CirclePixelRegion(center, 3),
+        EllipsePixelRegion(center, 10, 6, angle=angle),
+        CircleAnnulusPixelRegion(center, 3, 6),
+        EllipseAnnulusPixelRegion(center, 3, 6, 5, 10, angle=angle),
+        RectanglePixelRegion(center, 10, 6, angle=angle),
+        PolygonPixelRegion(PixCoord([10, 20, 15], [10, 10, 20])),
+        PolygonPixelRegion(PixCoord([1, 5, 6, 3, 0], [1, 1, 4, 7, 4])),
+    ])
+    for region in regions:
+        region.meta = RegionMeta(meta)
+
+    filename = tmp_path / 'regions.fits'
+    regions.write(filename, format='fits')
+    result = Regions.read(filename, format='fits')
+    for reg1, reg2 in zip(regions, result, strict=True):
+        assert_region_allclose(reg1, reg2)
+        assert reg2.meta == meta
+
+
+def test_ellipse_annulus_axes():
+    # FITS defines (inner a, inner b, outer a, outer b) semi-axis lengths
+    region = EllipseAnnulusPixelRegion(PixCoord(50, 40), 6, 12, 10, 20,
+                                       angle=30 * u.deg)
+    tbl = region.serialize(format='fits')
+    assert_equal(tbl['R'][0].value, [3, 5, 6, 10])
+    assert_region_allclose(Regions.parse(tbl, format='fits')[0], region)
+
+
+def test_polygon_padding():
+    # a repeated first vertex marks the end of the polygon
+    regions = Regions([
+        PolygonPixelRegion(PixCoord([10, 20, 15], [10, 10, 20])),
+        PolygonPixelRegion(PixCoord([1, 5, 6, 3, 0], [1, 1, 4, 7, 4])),
+    ])
+    tbl = regions.serialize(format='fits')
+    assert_equal(tbl['X'][0].value, [10, 20, 15, 10, 10])
+    assert_equal(tbl['Y'][0].value, [10, 10, 20, 10, 10])

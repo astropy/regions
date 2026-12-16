@@ -141,14 +141,27 @@ def get_shape_params(shape, region_row, shape_columns):
 
         return shape_params
 
-    # center (or polygon) coordinates for all other regions
+    if shape == 'polygon':
+        # a repeated first vertex marks the end of the polygon
+        x, y = values
+        repeated = np.flatnonzero((x[1:] == x[0]) & (y[1:] == y[0]))
+        if repeated.size > 0:
+            end = repeated[0] + 1
+            x, y = x[:end], y[:end]
+        return [PixCoord(x, y)]
+
+    # center coordinates for all other regions
     shape_params = [PixCoord(values[0], values[1])]
 
     # shape params
-    if shape == 'ellipse':
+    if shape in ('ellipse', 'elliptannulus'):
         # FITS uses semi-axis lengths;
         # the last value is always the rotation angle
         values[2:-1] = list(np.array(values[2:-1]) * 2.)
+
+    if shape == 'elliptannulus':
+        # FITS order is the inner axes followed by the outer axes
+        values[3], values[4] = values[4], values[3]
 
     shape_params.extend(values[2:])
 
@@ -175,13 +188,12 @@ def parse_row(region_row):
 
     meta = {}
     if include == 0:
-        meta = {'include': include}
-        region.meta = RegionMeta(meta)
+        meta['include'] = include
 
     shape_key = 'COMPONENT'
     if shape_key in region_row.colnames:
         component = int(region_row[shape_key])
-        meta = {'component': component}
+        meta['component'] = component
 
     if meta:
         region.meta = RegionMeta(meta)
