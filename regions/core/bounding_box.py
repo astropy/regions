@@ -335,9 +335,9 @@ class RegionBoundingBox:
 
         Returns
         -------
-        result : `~regions.RegionBoundingBox`
-            A `RegionBoundingBox` representing the intersection of the
-            input `RegionBoundingBox` with this one.
+        result : `~regions.RegionBoundingBox` or `None`
+            The intersection of the two bounding boxes, or `None` if
+            they have no pixels in common.
         """
         if not isinstance(other, RegionBoundingBox):
             raise TypeError('RegionBoundingBox can be intersected only with '
@@ -347,7 +347,7 @@ class RegionBoundingBox:
         ixmax = min(self.ixmax, other.ixmax)
         iymin = max(self.iymin, other.iymin)
         iymax = min(self.iymax, other.iymax)
-        if ixmax < ixmin or iymax < iymin:
+        if ixmax <= ixmin or iymax <= iymin:
             return None
 
         return RegionBoundingBox(ixmin=ixmin, ixmax=ixmax, iymin=iymin,

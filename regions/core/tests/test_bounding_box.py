@@ -160,3 +160,11 @@ def test_bounding_box_intersect():
         bbox1.intersection((5, 21, 7, 32))
 
     assert bbox1.intersection(RegionBoundingBox(30, 40, 50, 60)) is None
+
+
+@pytest.mark.parametrize('xmin, ymin', [(2, 0), (0, 2), (2, 2)])
+def test_intersection_touching_boxes(xmin, ymin):
+    box = RegionBoundingBox(0, 2, 0, 2)
+    other = RegionBoundingBox(xmin, xmin + 2, ymin, ymin + 2)
+    assert box.intersection(other) is None
+    assert (other & box) is None
