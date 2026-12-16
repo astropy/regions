@@ -5,6 +5,7 @@ import pytest
 from asdf import schema as asdf_schema
 from asdf.exceptions import ValidationError
 from astropy.utils.data import get_pkg_data_filename
+from numpy.testing import assert_array_equal
 
 from regions.core import PixCoord
 from regions.core.metadata import RegionMeta, RegionVisual
@@ -27,8 +28,31 @@ pytestmark = pytest.mark.thread_unsafe(
                                      examples.pixcoord_array,
                                      examples.pixcoord_array_float32,
                                      examples.pixcoord_array_2d,
-                                     examples.pixcoord_array_empty,
-                                     examples.circle_pixel_region,
+                                     examples.pixcoord_array_empty],
+                         ids=lambda example: example.__name__)
+def test_pixcoord_converter(tmp_path, example):
+    """
+    Test that the ``PixCoord`` converter can round-trip a ``PixCoord``
+    object with its values, types, data types, and shapes unchanged.
+    """
+    pixcoord = example()
+    filename = tmp_path / 'pixcoord.asdf'
+    with asdf.AsdfFile() as af:
+        af['pixcoord'] = pixcoord
+        af.write_to(filename)
+
+    with asdf.open(filename) as af:
+        result = af['pixcoord']
+
+    assert isinstance(result, PixCoord)
+    for name in ('x', 'y'):
+        value = getattr(result, name)
+        expected = getattr(pixcoord, name)
+        assert type(value) is type(expected)
+        assert_array_equal(value, expected, strict=True)
+
+
+@pytest.mark.parametrize('example', [examples.circle_pixel_region,
                                      examples.circle_sky_region,
                                      examples.circle_spherical_sky_region,
                                      examples.meta,
@@ -42,7 +66,7 @@ pytestmark = pytest.mark.thread_unsafe(
 def test_region_converter(tmp_path, example):
     """
     Test that the region and metadata converters can round-trip an
-    object with its values, types, data types, and shapes unchanged.
+    object to an equal object.
     """
     region = example()
     filename = tmp_path / 'region.asdf'
