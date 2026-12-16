@@ -1,7 +1,5 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 
-import asdf
-
 from regions.core import Regions
 from regions.core.registry import RegionsRegistry
 
@@ -19,9 +17,8 @@ def _read_asdf(filename, cache=False):
         The filename of the file to access.
 
     cache : bool or 'update', optional
-        Whether to cache the contents of remote URLs. If 'update', check
-        the remote URL for a new version but store the result in the
-        cache.
+        Not used. This argument is accepted because `Regions.read`
+        always passes it to the reader.
 
     Returns
     -------
@@ -29,5 +26,7 @@ def _read_asdf(filename, cache=False):
         A `Regions` object containing a list of `~regions.Region`
         objects.
     """
+    import asdf
+
     with asdf.open(filename) as fh:
         return fh['regions']

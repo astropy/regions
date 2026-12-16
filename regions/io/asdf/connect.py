@@ -1,4 +1,6 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
+from astropy.utils.data import get_readable_fileobj
+
 from regions.core import Region, Regions
 from regions.core.registry import RegionsRegistry
 
@@ -34,10 +36,9 @@ def is_asdf(methodname, filepath):
         if str(filepath).endswith(exten[methodname]):
             return True
         else:
-            with open(filepath) as fileobj:
-                signature = '#ASDF'
-                line = fileobj.readline()
-                return bool(line.startswith(signature))
+            with get_readable_fileobj(filepath, encoding='binary') as fileobj:
+                signature = b'#ASDF'
+                return fileobj.read(len(signature)) == signature
 
     else:
         return False

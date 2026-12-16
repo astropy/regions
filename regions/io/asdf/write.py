@@ -1,8 +1,6 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import os
 
-import asdf
-
 from regions.core import Region, Regions
 from regions.core.registry import RegionsRegistry
 
@@ -23,8 +21,8 @@ def _serialize_asdf(regions):
 
     Returns
     -------
-    result : list
-        A list of that can be serialized to ASDF.
+    result : `~regions.core.Regions`
+        A `~regions.core.Regions` object that can be serialized to ASDF.
     """
     if isinstance(regions, Region):
         regions = Regions([regions])
@@ -51,6 +49,8 @@ def _write_asdf(regions, filename, *, overwrite=False):
         If `True`, overwrite the output file if it exists. If `False`
         (default) and the output file exists, an `OSError` is raised.
     """
+    import asdf
+
     if os.path.lexists(filename) and not overwrite:
         raise OSError(f'{filename} already exists')
 
