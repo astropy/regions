@@ -15,6 +15,9 @@ New Features
 - Add ASDF serialization of circle, ellipse, and rectangle regions, and
   ``RegionMeta`` and ``RegionVisual`` objects. [#723]
 
+- Add ASDF serialization of ``Regions`` object. Implement the I/O
+  interface for ASDF region files. [#740]
+
 Bug Fixes
 ^^^^^^^^^
 

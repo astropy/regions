@@ -4,6 +4,7 @@ from astropy import units as u
 from astropy.coordinates import SkyCoord
 
 from regions.core import PixCoord
+from regions.core.regions import Regions
 from regions.shapes.circle import (CirclePixelRegion, CircleSkyRegion,
                                    CircleSphericalSkyRegion)
 from regions.shapes.ellipse import EllipsePixelRegion, EllipseSkyRegion
@@ -121,3 +122,21 @@ def ds9_dashed_region():
     from regions import Regions
     region_str = 'image\ncircle(10,10,3) # fill=1 dash=1 dashlist=4 2'
     return Regions.parse(region_str, format='ds9')[0]
+
+
+def regions():
+    ellipse_sky = ellipse_sky_region()
+    ellipse = ellipse_pixel_region()
+    circle = circle_pixel_region()
+    circle_sky = circle_sky_region()
+    circle_sph_sky = circle_spherical_sky_region()
+    rectangle = rectangle_pixel_region()
+    rectangle_sky = rectangle_sky_region()
+    regs = Regions([circle, circle_sky,
+                    circle_sph_sky, rectangle, rectangle_sky,
+                    ellipse_sky, ellipse])
+    return regs
+
+
+def regions_empty():
+    return Regions()
