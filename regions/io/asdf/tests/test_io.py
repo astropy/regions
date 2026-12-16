@@ -2,11 +2,14 @@
 """
 Tests for the I/O interface using ASDF files.
 """
+import os
 import pytest
+import asdf
 from astropy.utils.data import get_pkg_data_filename
 
 from regions.core.regions import Region, Regions
 from regions.io.asdf.converters.tests import examples
+from ..import connect
 
 
 def test_read_write(tmp_path):
@@ -21,7 +24,7 @@ def test_read_write(tmp_path):
     assert isinstance(result, type(region))
     assert region.regions == result.regions
 
-    # Test the "identify" function
+    # Test the file is identified without specifying the format
     result = Regions.read(filename)
     assert isinstance(result, type(region))
     assert region.regions == result.regions
@@ -67,3 +70,17 @@ def test_ds9_regions(tmp_path, filename):
         'data/' + filename, package='regions.io.ds9.tests')
     ds9_regions = Regions.read(fname, format='ds9')
     _roundtrip_regions(tmp_path, ds9_regions)
+
+
+def test_identify(tmp_path):
+    region = examples.ellipse_pixel_region()
+    fname = tmp_path / 'region.asdf'
+    with asdf.AsdfFile() as af:
+        af['reg'] = region
+        af.write_to(fname)
+    assert connect.is_asdf('read', fname)
+    assert connect.is_asdf('write', fname)
+    yaml_name = tmp_path / 'region.yaml'
+    os.rename(fname, yaml_name)
+    assert connect.is_asdf('read', yaml_name)
+    assert not connect.is_asdf('write', yaml_name)

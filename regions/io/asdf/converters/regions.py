@@ -17,5 +17,4 @@ class RegionsConverter(Converter):
 
     def from_yaml_tree(self, node, tag, ctx):  # noqa: ARG002
         from regions.core.regions import Regions
-        print('node', node)
         return Regions(node)

@@ -24,7 +24,7 @@ def _serialize_asdf(regions):
     Returns
     -------
     result : list
-        A list of  that can be serialized to ASDF.
+        A list of that can be serialized to ASDF.
     """
     if isinstance(regions, Region):
         regions = Regions([regions])

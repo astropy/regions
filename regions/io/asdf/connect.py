@@ -28,11 +28,10 @@ def is_asdf(methodname, filepath):
     exten = {'read': all_exten[0], 'write': all_exten[0]}
 
     if methodname == 'write':
-        return filepath.lower().endswith(exten[methodname])
+        return str(filepath).endswith(exten[methodname])
 
     elif methodname == 'read':
-        if (isinstance(filepath, str)
-                and filepath.lower().endswith(exten[methodname])):
+        if str(filepath).endswith(exten[methodname]):
             return True
         else:
             with open(filepath) as fileobj:
