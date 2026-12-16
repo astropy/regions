@@ -17,6 +17,10 @@ if _ASDF_INSTALLED:
         EllipsePixelConverter, EllipseSkyConverter,
         RectanglePixelConverter, RectangleSkyConverter)
     from .pixel_coords import PixCoordConverter
+    from .point_region import PointPixelConverter, PointSkyConverter
+    from .polygon_region import (
+        PolygonPixelConverter, PolygonSkyConverter,
+        PolygonSphericalSkyConverter)
     from .metadata import RegionMetaConverter, RegionVisualConverter
     from .regions import RegionsConverter
 
@@ -29,6 +33,11 @@ if _ASDF_INSTALLED:
         'RegionVisualConverter',
         'EllipsePixelConverter',
         'EllipseSkyConverter',
+        'PointPixelConverter',
+        'PointSkyConverter',
+        'PolygonPixelConverter',
+        'PolygonSkyConverter',
+        'PolygonSphericalSkyConverter',
         'RectanglePixelConverter',
         'RectangleSkyConverter',
         'RegionsConverter',

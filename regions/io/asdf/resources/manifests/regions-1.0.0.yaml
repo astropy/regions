@@ -34,6 +34,26 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/meta-1.0.0
     title: Metadata for regions
     description: Metadata for regions.
+  - tag_uri: tag:astropy.org:regions/point_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/point_pixel_region-1.0.0
+    title: Point Region in pixel coordinates
+    description: Point regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/point_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/point_sky_region-1.0.0
+    title: Point Region in sky coordinates
+    description: Point regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/polygon_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/polygon_pixel_region-1.0.0
+    title: Polygon Region in pixel coordinates
+    description: Polygon regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/polygon_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/polygon_sky_region-1.0.0
+    title: Polygon Region in sky coordinates
+    description: Polygon regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/polygon_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/polygon_spherical_sky_region-1.0.0
+    title: Polygon Region in spherical coordinates
+    description: Polygon regions in spherical coordinates.
   - tag_uri: tag:astropy.org:regions/rectangle_pixel_region-1.0.0
     schema_uri: asdf://astropy.org/regions/schemas/rectangle_pixel_region-1.0.0
     title: Rectangle Region in pixel coordinates

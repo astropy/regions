@@ -9,7 +9,8 @@ from asdf.resource import DirectoryResourceMapping
 
 from regions.io.asdf.converters import (circle_region,
                                         ellipse_rectangle_region, metadata,
-                                        pixel_coords, regions)
+                                        pixel_coords, regions,
+                                        polygon_region, point_region)
 
 __all__ = [
     'REGIONS_CONVERTERS',
@@ -31,6 +32,11 @@ REGIONS_CONVERTERS = (
     metadata.RegionMetaConverter(),
     metadata.RegionVisualConverter(),
     regions.RegionsConverter(),
+    point_region.PointPixelConverter(),
+    point_region.PointSkyConverter(),
+    polygon_region.PolygonPixelConverter(),
+    polygon_region.PolygonSkyConverter(),
+    polygon_region.PolygonSphericalSkyConverter(),
 )
 
 # The order here is important. asdf will prefer to use extensions

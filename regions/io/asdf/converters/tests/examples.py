@@ -8,6 +8,9 @@ from regions.core.regions import Regions
 from regions.shapes.circle import (CirclePixelRegion, CircleSkyRegion,
                                    CircleSphericalSkyRegion)
 from regions.shapes.ellipse import EllipsePixelRegion, EllipseSkyRegion
+from regions.shapes.point import PointPixelRegion, PointSkyRegion
+from regions.shapes.polygon import (PolygonPixelRegion, PolygonSkyRegion,
+                                    PolygonSphericalSkyRegion)
 from regions.shapes.rectangle import RectanglePixelRegion, RectangleSkyRegion
 
 
@@ -140,3 +143,30 @@ def regions():
 
 def regions_empty():
     return Regions()
+
+
+# vertices for polygons
+x, y = [45, 45, 55, 60], [75, 70, 65, 75]
+
+
+def polygon_pixel_region():
+    return PolygonPixelRegion(vertices=PixCoord(x, y))
+
+
+def polygon_sky_region():
+    vertices = SkyCoord(ra=x * u.deg, dec=y * u.deg, frame='icrs')
+    return PolygonSkyRegion(vertices=vertices)
+
+
+def polygon_spherical_sky_region():
+    vertices = SkyCoord(ra=x * u.deg, dec=y * u.deg, frame='fk4')
+    return PolygonSphericalSkyRegion(vertices=vertices)
+
+
+def point_pixel_region():
+    return PointPixelRegion(center=PixCoord(45., 75.))
+
+
+def point_sky_region():
+    center = SkyCoord(ra=45. * u.deg, dec=75. * u.deg, frame='icrs')
+    return PointSkyRegion(center=center)
