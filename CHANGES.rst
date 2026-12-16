@@ -92,7 +92,7 @@ Bug Fixes
   in the FITS order (inner axes, then outer axes). Polygons with fewer
   vertices than others in the same file no longer gain extra vertices at
   the origin. The ``include`` metadata is no longer lost when reading
-  files with a ``COMPONENT`` column. [#TBD]
+  files with a ``COMPONENT`` column. [#742]
 
 API Changes
 ^^^^^^^^^^^
