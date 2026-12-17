@@ -8,8 +8,9 @@ from asdf.extension import ManifestExtension
 from asdf.resource import DirectoryResourceMapping
 
 from regions.io.asdf.converters import (circle_region,
-                                        ellipse_rectangle_region, metadata,
-                                        pixel_coords, regions)
+                                        ellipse_rectangle_region, line_region,
+                                        lune_region,
+                                        metadata, pixel_coords, regions)
 
 __all__ = [
     'REGIONS_CONVERTERS',
@@ -28,6 +29,9 @@ REGIONS_CONVERTERS = (
     ellipse_rectangle_region.EllipseSkyConverter(),
     ellipse_rectangle_region.RectanglePixelConverter(),
     ellipse_rectangle_region.RectangleSkyConverter(),
+    line_region.LinePixelConverter(),
+    line_region.LineSkyConverter(),
+    lune_region.LuneSphericalSkyConverter(),
     metadata.RegionMetaConverter(),
     metadata.RegionVisualConverter(),
     regions.RegionsConverter(),

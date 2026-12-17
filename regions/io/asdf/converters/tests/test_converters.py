@@ -61,7 +61,10 @@ def test_pixcoord_converter(tmp_path, example):
                                      examples.rectangle_sky_region,
                                      examples.ellipse_pixel_region,
                                      examples.ellipse_sky_region,
-                                     examples.ds9_dashed_region],
+                                     examples.ds9_dashed_region,
+                                     examples.line_pixel_region,
+                                     examples.line_sky_region,
+                                     examples.lune_region],
                          ids=lambda example: example.__name__)
 def test_region_converter(tmp_path, example):
     """

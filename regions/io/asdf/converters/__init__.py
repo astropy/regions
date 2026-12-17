@@ -17,6 +17,8 @@ if _ASDF_INSTALLED:
         EllipsePixelConverter, EllipseSkyConverter,
         RectanglePixelConverter, RectangleSkyConverter)
     from .pixel_coords import PixCoordConverter
+    from .line_region import LinePixelConverter, LineSkyConverter
+    from .lune_region import LuneSphericalSkyConverter
     from .metadata import RegionMetaConverter, RegionVisualConverter
     from .regions import RegionsConverter
 
@@ -29,6 +31,9 @@ if _ASDF_INSTALLED:
         'RegionVisualConverter',
         'EllipsePixelConverter',
         'EllipseSkyConverter',
+        'LinePixelConverter',
+        'LineSkyConverter',
+        'LuneSphericalSkyConverter',
         'RectanglePixelConverter',
         'RectangleSkyConverter',
         'RegionsConverter',
