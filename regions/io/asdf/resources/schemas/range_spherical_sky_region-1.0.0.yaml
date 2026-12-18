@@ -1,0 +1,53 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/range_spherical_sky_region-1.0.0'
+title: Line Region in sky coordinates.
+description: |
+  ASDF schema for serializing LineSkyRegion.
+
+examples:
+  - - A 'LineSkyRegion' object  startting at (ra=5.6 deg, dec=-70 deg)
+      and ending at (ra=5.6 deg, dec=-70.4 deg)
+    - |
+      !<tag:astropy.org:regions/line_sky_region-1.0.0>
+        end: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0> {datatype: float64,
+            unit: !unit/unit-1.0.0 deg, value: -70.4}
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            datatype: float64
+            unit: !unit/unit-1.0.0 deg
+            value: 5.6
+            wrap_angle: &id001 !<tag:astropy.org:astropy/coordinates/angle-1.2.0> {datatype: float64,
+              unit: !unit/unit-1.0.0 deg, value: 360.0}
+          representation_type: spherical
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        start: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0> {datatype: float64,
+            unit: !unit/unit-1.0.0 deg, value: -70.0}
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            datatype: float64
+            unit: !unit/unit-1.0.0 deg
+            value: 5.6
+            wrap_angle: *id001
+          representation_type: spherical
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  frame:
+    $ref: "http://astropy.org/schemas/astropy/coordinates/frames/baseframe-1.2.0"
+  longitude_range:
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  latitude_range:
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [frame, longitude_range, latitude_range]
+additionalProperties: false
+...

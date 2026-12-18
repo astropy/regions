@@ -42,6 +42,10 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/lune_spherical_sky_region-1.0.0
     title: Lune Region in spherical coordinates
     description: Lune regions in spherical coordinates.
+  - tag_uri: tag:astropy.org:regions/range_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/range_spherical_sky_region-1.0.0
+    title: Range region in spherical coordinates
+    description: Range regions in spherical coordinates.
   - tag_uri: tag:astropy.org:regions/meta-1.0.0
     schema_uri: asdf://astropy.org/regions/schemas/meta-1.0.0
     title: Metadata for regions

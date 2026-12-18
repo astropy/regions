@@ -20,6 +20,7 @@ if _ASDF_INSTALLED:
     from .line_region import LinePixelConverter, LineSkyConverter
     from .lune_region import LuneSphericalSkyConverter
     from .metadata import RegionMetaConverter, RegionVisualConverter
+    from .range_spherical_sky import RangeSphericalSkyConverter
     from .regions import RegionsConverter
 
     __all__ = [
@@ -34,6 +35,7 @@ if _ASDF_INSTALLED:
         'LinePixelConverter',
         'LineSkyConverter',
         'LuneSphericalSkyConverter',
+        'RangeSphericalSkyConverter',
         'RectanglePixelConverter',
         'RectangleSkyConverter',
         'RegionsConverter',
