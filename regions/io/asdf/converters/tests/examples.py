@@ -1,13 +1,16 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from astropy import units as u
-from astropy.coordinates import SkyCoord
+from astropy.coordinates import ICRS, Angle, SkyCoord
 
 from regions.core import PixCoord
 from regions.core.regions import Regions
 from regions.shapes.circle import (CirclePixelRegion, CircleSkyRegion,
                                    CircleSphericalSkyRegion)
 from regions.shapes.ellipse import EllipsePixelRegion, EllipseSkyRegion
+from regions.shapes.line import LinePixelRegion, LineSkyRegion
+from regions.shapes.lune import LuneSphericalSkyRegion
+from regions.shapes.range import RangeSphericalSkyRegion
 from regions.shapes.rectangle import RectanglePixelRegion, RectangleSkyRegion
 
 
@@ -140,3 +143,35 @@ def regions():
 
 def regions_empty():
     return Regions()
+
+
+def line_pixel_region():
+    start = PixCoord(x=5, y=8)
+    end = PixCoord(x=25, y=25)
+    return LinePixelRegion(start=start, end=end)
+
+
+def line_sky_region():
+    start = SkyCoord(ra=5.6 * u.deg, dec=-70 * u.deg, frame='icrs')
+    end = SkyCoord(ra=5.6 * u.deg, dec=-70.4 * u.deg, frame='icrs')
+    return LineSkyRegion(start=start, end=end,
+                         meta=meta(), visual=visual_meta())
+
+
+def lune_region():
+    center_gc1 = SkyCoord(ra=5.6 * u.deg, dec=-70 * u.deg, frame='icrs')
+    center_gc2 = SkyCoord(ra=5.6 * u.deg, dec=-70.4 * u.deg, frame='icrs')
+    return LuneSphericalSkyRegion(center_gc1=center_gc1, center_gc2=center_gc2)
+
+
+def range_region():
+    frame = ICRS()
+    long_range = Angle((5.6, 5.9) * u.deg)
+    lat_range = Angle((-70, -71.) * u.deg)
+    return RangeSphericalSkyRegion(frame=frame,
+                                   longitude_range=long_range,
+                                   latitude_range=lat_range)
+
+
+def range_none():
+    return RangeSphericalSkyRegion(frame=ICRS())

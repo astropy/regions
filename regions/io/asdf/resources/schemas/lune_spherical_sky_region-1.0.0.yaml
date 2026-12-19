@@ -1,0 +1,55 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/lune_spherical_sky_region-1.0.0'
+title: ASDF schema for LuneSphericalSkyRegion.
+description: |
+  ASDF schema for serializing a lune region -
+  a "wedge" bounded by two great circles.
+
+examples:
+  - - A 'LuneSphericalSkyRegion' with the center of the first great circle
+      at (ra=5.6 deg, dec=-70 deg) and the center of the second greta circle
+      at (ra=5.6 deg, dec=-70.4 deg)
+    - |
+      !<tag:astropy.org:regions/lune_spherical_sky_region-1.0.0>
+        center_gc1: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0> {datatype: float64,
+            unit: !unit/unit-1.0.0 deg, value: -70.0}
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            datatype: float64
+            unit: !unit/unit-1.0.0 deg
+            value: 5.6
+            wrap_angle: &id001 !<tag:astropy.org:astropy/coordinates/angle-1.2.0> {datatype: float64,
+              unit: !unit/unit-1.0.0 deg, value: 360.0}
+          representation_type: spherical
+        center_gc2: !<tag:astropy.org:astropy/coordinates/skycoord-1.0.0>
+          dec: !<tag:astropy.org:astropy/coordinates/latitude-1.2.0> {datatype: float64,
+            unit: !unit/unit-1.0.0 deg, value: -70.4}
+          frame: icrs
+          ra: !<tag:astropy.org:astropy/coordinates/longitude-1.2.0>
+            datatype: float64
+            unit: !unit/unit-1.0.0 deg
+            value: 5.6
+            wrap_angle: *id001
+          representation_type: spherical
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  center_gc1:
+    title: The center position of the first great circle.
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  center_gc2:
+    title: The center position of the second great circle.
+    tag: 'tag:astropy.org:astropy/coordinates/skycoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [center_gc1, center_gc2]
+additionalProperties: false
+...

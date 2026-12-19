@@ -1,0 +1,36 @@
+%YAML 1.1
+---
+$schema: 'http://stsci.edu/schemas/yaml-schema/draft-01'
+id: 'asdf://astropy.org/regions/schemas/line_pixel_region-1.0.0'
+title: Line Region in pixel coordinates.
+description: |
+  ASDF schema for serializing LinePixelRegion.
+
+examples:
+  - - A 'LinePixelRegion' object with center at (1.0, 2.0) pixels,
+      width of 3.0 pixels, height of 4.0 pixels, and rotation angle of
+      5.0 arcsec. It is used as a background region. Its color is
+      set to "red".
+    - |
+      !<tag:astropy.org:regions/line_pixel_region-1.0.0>
+        end: !<tag:astropy.org:regions/pixcoord-1.0.0> {x: 25, y: 25}
+        meta: !<tag:astropy.org:regions/meta-1.0.0> {}
+        start: !<tag:astropy.org:regions/pixcoord-1.0.0> {x: 5, y: 8}
+        visual: !<tag:astropy.org:regions/visual-1.0.0> {}
+
+type: object
+properties:
+  start:
+    title: Start of the line region.
+    tag: 'tag:astropy.org:regions/pixcoord-1.0.0'
+  end:
+    title: End of the line region.
+    tag: 'tag:astropy.org:regions/pixcoord-1.0.0'
+  meta:
+    tag: 'tag:astropy.org:regions/meta-1.0.0'
+  visual:
+    tag: 'tag:astropy.org:regions/visual-1.0.0'
+
+required: [start, end]
+additionalProperties: false
+...

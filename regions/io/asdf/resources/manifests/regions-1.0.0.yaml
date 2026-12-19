@@ -30,6 +30,22 @@ tags:
     schema_uri: asdf://astropy.org/regions/schemas/ellipse_sky_region-1.0.0
     title: Ellipse Region in sky coordinates
     description: Ellipse regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/line_pixel_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/line_pixel_region-1.0.0
+    title: Line Region in pixel coordinates
+    description: Line regions in pixel coordinates.
+  - tag_uri: tag:astropy.org:regions/line_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/line_sky_region-1.0.0
+    title: Line Region in sky coordinates
+    description: Line regions in sky coordinates.
+  - tag_uri: tag:astropy.org:regions/lune_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/lune_spherical_sky_region-1.0.0
+    title: Lune Region in spherical coordinates
+    description: Lune regions in spherical coordinates.
+  - tag_uri: tag:astropy.org:regions/range_spherical_sky_region-1.0.0
+    schema_uri: asdf://astropy.org/regions/schemas/range_spherical_sky_region-1.0.0
+    title: Range region in spherical coordinates
+    description: Range regions in spherical coordinates.
   - tag_uri: tag:astropy.org:regions/meta-1.0.0
     schema_uri: asdf://astropy.org/regions/schemas/meta-1.0.0
     title: Metadata for regions
