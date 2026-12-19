@@ -9,7 +9,7 @@ description: |
   At least one set of longitude or latitude bounds must be set.
 
 examples:
-  - - A 'RangeSphericalSkyRegion' object  startting at (ra=5.6 deg, dec=-70 deg)
+  - - A 'RangeSphericalSkyRegion' object  starting at (ra=5.6 deg, dec=-70 deg)
       and ending at (ra=5.6 deg, dec=-70.4 deg)
     - |
       !<tag:astropy.org:regions/range_spherical_sky_region-1.0.0>
@@ -31,12 +31,11 @@ examples:
             shape: [2]
         meta: !<tag:astropy.org:regions/meta-1.0.0> {}
         visual: !<tag:astropy.org:regions/visual-1.0.0> {}
-        
 
 type: object
 properties:
   frame:
-    $ref: "http://astropy.org/schemas/astropy/coordinates/frames/baseframe-1.2.0"
+    $ref: 'http://astropy.org/schemas/astropy/coordinates/frames/baseframe-1.2.0'
     title: Coordinate frame
     description: |
       The coordinate frame for the specified range region.

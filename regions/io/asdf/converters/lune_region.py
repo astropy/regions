@@ -25,7 +25,6 @@ class LuneSphericalSkyConverter(Converter):
             'visual': obj.visual}
         return node
 
-    
     def from_yaml_tree(self, node, tag, ctx):  # noqa: ARG002
         from regions.shapes.lune import LuneSphericalSkyRegion
         cen_gc1 = node['center_gc1']

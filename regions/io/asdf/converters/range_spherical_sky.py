@@ -26,7 +26,6 @@ class RangeSphericalSkyConverter(Converter):
             'visual': obj.visual}
         return node
 
-    
     def from_yaml_tree(self, node, tag, ctx):  # noqa: ARG002
         from regions.shapes.range import RangeSphericalSkyRegion
         frame = node['frame']

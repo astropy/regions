@@ -36,7 +36,6 @@ examples:
           representation_type: spherical
         meta: !<tag:astropy.org:regions/meta-1.0.0> {}
         visual: !<tag:astropy.org:regions/visual-1.0.0> {}
-        
 
 type: object
 properties:

@@ -9,9 +9,8 @@ from asdf.resource import DirectoryResourceMapping
 
 from regions.io.asdf.converters import (circle_region,
                                         ellipse_rectangle_region, line_region,
-                                        lune_region,
-                                        metadata, pixel_coords, range_spherical_sky,
-                                        regions)
+                                        lune_region, metadata, pixel_coords,
+                                        range_spherical_sky, regions)
 
 __all__ = [
     'REGIONS_CONVERTERS',

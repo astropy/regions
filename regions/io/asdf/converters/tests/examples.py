@@ -1,7 +1,7 @@
 # Licensed under a 3-clause BSD style license - see LICENSE.rst
 import numpy as np
 from astropy import units as u
-from astropy.coordinates import SkyCoord, ICRS, Angle
+from astropy.coordinates import ICRS, Angle, SkyCoord
 
 from regions.core import PixCoord
 from regions.core.regions import Regions
@@ -154,7 +154,8 @@ def line_pixel_region():
 def line_sky_region():
     start = SkyCoord(ra=5.6 * u.deg, dec=-70 * u.deg, frame='icrs')
     end = SkyCoord(ra=5.6 * u.deg, dec=-70.4 * u.deg, frame='icrs')
-    return LineSkyRegion(start=start, end=end, meta=meta(), visual=visual_meta())
+    return LineSkyRegion(start=start, end=end,
+                         meta=meta(), visual=visual_meta())
 
 
 def lune_region():
@@ -166,11 +167,11 @@ def lune_region():
 def range_region():
     frame = ICRS()
     long_range = Angle((5.6, 5.9) * u.deg)
-    lat_range = Angle ((-70, -71.) * u.deg)
+    lat_range = Angle((-70, -71.) * u.deg)
     return RangeSphericalSkyRegion(frame=frame,
                                    longitude_range=long_range,
                                    latitude_range=lat_range)
 
 
 def range_none():
-    return RangeSphericalSkyRegion(frame=ICRS(), )
+    return RangeSphericalSkyRegion(frame=ICRS())
