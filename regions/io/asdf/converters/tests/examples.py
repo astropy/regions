@@ -170,3 +170,7 @@ def range_region():
     return RangeSphericalSkyRegion(frame=frame,
                                    longitude_range=long_range,
                                    latitude_range=lat_range)
+
+
+def range_none():
+    return RangeSphericalSkyRegion(frame=ICRS(), )
