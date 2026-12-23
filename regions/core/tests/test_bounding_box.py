@@ -160,3 +160,10 @@ def test_bounding_box_intersect():
         bbox1.intersection((5, 21, 7, 32))
 
     assert bbox1.intersection(RegionBoundingBox(30, 40, 50, 60)) is None
+    for bbox in (
+        RegionBoundingBox(10, 21, 2, 20),
+        RegionBoundingBox(1, 10, 20, 32),
+        RegionBoundingBox(10, 21, 20, 32),
+    ):
+        assert bbox1.intersection(bbox) is None
+
